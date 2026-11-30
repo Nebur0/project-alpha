@@ -143,7 +143,29 @@ def test_strategies_section_includes_equity_history(tmp_path) -> None:
 
     assert row["budget"] == 10000.0
     assert row["history"] == [
-        ["2026-11-18T22:00:00+00:00", 10000.0],
-        ["2026-11-19T22:00:00+00:00", 10100.0],
+        ["2026-11-18T22:00:00+00:00", 10000.0, 0.0],
+        ["2026-11-19T22:00:00+00:00", 10100.0, 0.0],
     ]
+    assert row["ips"]["limits"]["stop_drawdown"] == -0.12
     assert row["return"] == pytest.approx(0.01)
+
+
+def test_news_section_keeps_portfolio_news_beyond_the_cap(tmp_path, monkeypatch) -> None:
+    from project_alpha.dashboard import data
+
+    now = pd.Timestamp.now(tz="UTC")
+    items = [
+        {"id": i, "created_at": (now - pd.Timedelta(minutes=i)).isoformat(), "feeds": ["market"]}
+        for i in range(10)
+    ]
+    items.append(
+        {"id": 99, "created_at": (now - pd.Timedelta(hours=5)).isoformat(), "feeds": ["portfolio"]}
+    )
+    news = tmp_path / "data" / "news"
+    news.mkdir(parents=True)
+    (news / "news.json").write_text(json.dumps(items), encoding="utf-8")
+    monkeypatch.setattr(data, "NEWS_MAX", 3)
+
+    section = data.news_section(tmp_path)
+
+    assert [item["id"] for item in section["items"]] == [0, 1, 2, 99]
