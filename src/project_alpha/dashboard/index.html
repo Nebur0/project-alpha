@@ -245,7 +245,30 @@ details.inner summary { cursor: pointer; color: var(--text-2); font-size: 13px; 
 .tabbar svg { width: 25px; height: 25px; }
 .tabbar button[aria-current="page"] { color: var(--accent); }
 
+.card, .chip-btn, .btn, .icon-btn, .tabbar button { transition: transform 160ms ease, background-color 300ms ease, border-color 300ms ease, box-shadow 300ms ease; }
+.card { position: relative; overflow: hidden; }
+.card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--c) 30%, transparent), transparent 60%); opacity: .55; }
+.chip-btn[aria-pressed="true"] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 6px 22px -6px color-mix(in srgb, var(--accent) 70%, transparent); }
+.hero .big { background: linear-gradient(180deg, var(--text) 55%, color-mix(in srgb, var(--accent) 55%, var(--text))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hero .big .cents { -webkit-text-fill-color: var(--text-2); }
+.skeleton { display: inline-block; width: 7ch; height: .8em; border-radius: 12px; background: linear-gradient(90deg, var(--sunk), var(--line), var(--sunk)); background-size: 200% 100%; }
 @media (prefers-reduced-motion: no-preference) {
+  .glow { animation: breathe 9s ease-in-out infinite alternate; }
+  @keyframes breathe { from { opacity: .75; transform: translateY(-2%) scale(1); } to { opacity: 1; transform: translateY(1%) scale(1.06); } }
+  .ping { transform-box: fill-box; transform-origin: center; animation: ping 2.2s cubic-bezier(0, 0, .2, 1) infinite; }
+  @keyframes ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(3.4); opacity: 0; } }
+  .card:active, .chip-btn:active, .btn:active, .icon-btn:active { transform: scale(.96); }
+  .tabbar button:active svg { transform: scale(.86); }
+  .tabbar svg { transition: transform 160ms ease; }
+  .card.enter { animation: rise 620ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 80ms + 250ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+  .skeleton { animation: shimmer 1.4s linear infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  ::view-transition-old(root) { animation: vt-out 180ms ease-in both; }
+  ::view-transition-new(root) { animation: vt-in 320ms cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes vt-out { to { opacity: 0; transform: scale(.985); } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
   .draw path.line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1100ms cubic-bezier(.2, .7, .2, 1) forwards; }
   .draw path.area { opacity: 0; animation: fade 700ms 500ms ease-out forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
@@ -268,7 +291,7 @@ details.inner summary { cursor: pointer; color: var(--text-2); font-size: 13px; 
 
     <div class="hero">
       <div class="label" id="hero-label">Capitale in prova</div>
-      <div class="big" id="hero-big">—</div>
+      <div class="big" id="hero-big"><span class="skeleton"></span></div>
       <div class="delta" id="hero-delta">&nbsp;</div>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Scegli il portafoglio da mostrare"></div>
@@ -444,7 +467,8 @@ function areaChart(el, points, opts) {
     <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".32"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>`;
   if (opts.base != null) s += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(opts.base)}" y2="${Y(opts.base)}" stroke="${cssVar("--muted")}" stroke-width="1" stroke-dasharray="2 5" opacity=".7"/>`;
   s += `<path class="area" d="${area}" fill="url(#${id})"/>`;
-  s += `<path class="line" d="${line}" pathLength="1" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<path class="line" d="${line}" pathLength="1" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${c}99)"/>`;
+  s += `<circle class="ping" cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="5" fill="${c}"/>`;
   s += `<circle cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="5" fill="${c}" stroke="${cssVar("--bg")}" stroke-width="2.5"/>`;
   s += `<text x="${m.l}" y="${H - 6}">${esc(shortDate(xMin))}</text><text x="${m.l + iw}" y="${H - 6}" text-anchor="end">${esc(shortDate(xMax))}</text>`;
   s += `<line class="cross" y1="${m.t - 6}" y2="${m.t + ih}" stroke="${cssVar("--text-2")}" stroke-width="1" visibility="hidden"/>`;
@@ -483,8 +507,9 @@ function raceChart(el, series, opts) {
   for (const r of series) {
     if (!r.points.length) continue;
     const c = cssVar(r.color), pts = r.points.map((p) => [X(p.x), Y(p.y)]);
-    if (pts.length > 1) s += `<path class="line" d="${smooth(pts)}" pathLength="1" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (pts.length > 1) s += `<path class="line" d="${smooth(pts)}" pathLength="1" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${c}88)"/>`;
     const lp = pts[pts.length - 1];
+    s += `<circle class="ping" cx="${lp[0]}" cy="${lp[1]}" r="4.5" fill="${c}"/>`;
     s += `<circle cx="${lp[0]}" cy="${lp[1]}" r="4.5" fill="${c}" stroke="${cssVar("--bg")}" stroke-width="2.5"/>`;
     ends.push({ r, y: lp[1], v: r.points[r.points.length - 1].y });
   }
@@ -546,6 +571,11 @@ function ddChart(el, points, refs) {
 // ---------- navigazione ----------
 function setAccent(color) { document.documentElement.style.setProperty("--accent", `var(${color})`); }
 function route() {
+  if (document.startViewTransition && !reduceMotion && window.__data) {
+    document.startViewTransition(() => routeNow());
+  } else routeNow();
+}
+function routeNow() {
   const h = (location.hash || "").slice(1);
   if (h.startsWith("p/")) { ui.view = "p"; ui.detail = decodeURIComponent(h.slice(2)); }
   else ui.view = ["futuro", "notizie"].includes(h) ? h : "oggi";
@@ -586,10 +616,27 @@ function strategies(d) {
 function seriesOf(r) {
   return (r.history || []).filter((h) => h[1] != null).map((h) => ({ x: new Date(h[0]), y: h[1], dd: h[2] }));
 }
-function bigNumber(v) {
+function bigNumber(v, digits = 2) {
   if (v == null) return "—";
-  const [int, dec] = NF(2).format(v).split(",");
+  if (!digits) return `${NF(0).format(v)}<span class="cents"> €</span>`;
+  const [int, dec] = NF(digits).format(v).split(",");
   return `${int}<span class="cents">,${dec} €</span>`;
+}
+// il numero grande "rulla" fino al valore nuovo (contachilometri)
+function countTo(el, to, animate = true, digits = 2) {
+  if (!el) return;
+  cancelAnimationFrame(el._raf || 0);
+  const from = el._v;
+  el._v = to;
+  if (to == null || from == null && !animate) { el.innerHTML = bigNumber(to, digits); return; }
+  if (!animate || reduceMotion || from === to) { el.innerHTML = bigNumber(to, digits); return; }
+  const start = from ?? to * 0.92, t0 = performance.now(), dur = from == null ? 1200 : 650;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+    el.innerHTML = bigNumber(start + (to - start) * e, digits);
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
 }
 
 // ---------- OGGI ----------
@@ -624,7 +671,7 @@ function paintToday(d) {
     const base = started.reduce((s, r) => s + (r.history && r.history.length ? r.history[0][1] : r.budget || 0), 0);
     const rest = () => {
       $("#hero-label").textContent = `Capitale in prova, ${started.length} portafogli`;
-      $("#hero-big").innerHTML = bigNumber(total);
+      countTo($("#hero-big"), total);
       $("#hero-delta").innerHTML = `<span class="${cls(total - base)}">${esc(signedEuro(total - base))} (${esc(signed(base ? total / base - 1 : 0, 2))})</span> <span class="when">dalla partenza</span>`;
     };
     rest();
@@ -639,7 +686,7 @@ function paintToday(d) {
     const set = (i) => {
       const q = i == null ? null : pts[i], v = q ? q.y : r.equity;
       $("#hero-label").textContent = q ? longDate(q.x) : portfolio(r.name).name;
-      $("#hero-big").innerHTML = bigNumber(v);
+      countTo($("#hero-big"), v, i == null);
       $("#hero-delta").innerHTML = `<span class="${cls(v - b0)}">${esc(signedEuro(v - b0))} (${esc(signed(b0 ? v / b0 - 1 : 0, 2))})</span> <span class="when">${q ? "dalla partenza" : "dalla partenza, " + esc(shortDate(r.since))}</span>`;
     };
     set(null);
@@ -649,13 +696,14 @@ function paintToday(d) {
   $("#cards").innerHTML = list.map((r) => {
     const info = portfolio(r.name);
     const cash = r.started && r.exposure != null && r.exposure < 0.02 ? `<span class="tag">in liquidità</span>` : "";
-    return `<button type="button" class="card" data-open="${esc(r.name)}" style="--c:var(${info.color})">
+    return `<button type="button" class="card${ui.cardsShown ? "" : " enter"}" data-open="${esc(r.name)}" style="--c:var(${info.color});--i:${list.indexOf(r)}">
       <span class="name"><i></i>${esc(info.name)}${cash}</span>
       <span class="what">${esc(info.what)}</span>
       ${r.started ? `<span class="eq">${euro(r.equity)}</span><span class="ret ${cls(r.return)}">${esc(signed(r.return, 2))} dalla partenza</span>${sparkline(r.history || [], info.color)}`
         : `<span class="eq" style="color:var(--muted)">${euro(r.budget)}</span><span class="ret flat">parte stasera</span>`}
     </button>`;
   }).join("");
+  ui.cardsShown = true;
   document.querySelectorAll("#cards [data-open]").forEach((c) => c.addEventListener("click", () => go("#p/" + encodeURIComponent(c.dataset.open))));
 }
 
@@ -707,7 +755,7 @@ function paintDetail(d) {
   const set = (i) => {
     const q = i == null ? null : pts[i], v = q ? q.y : r.equity;
     $("#d-label").textContent = q ? longDate(q.x) : "Valore di oggi";
-    $("#d-big").innerHTML = bigNumber(v ?? r.budget);
+    countTo($("#d-big"), v ?? r.budget, i == null);
     $("#d-delta").innerHTML = r.started ? `<span class="${cls(v - b0)}">${esc(signedEuro(v - b0))} (${esc(signed(b0 ? v / b0 - 1 : 0, 2))})</span> <span class="when">dalla partenza</span>` : `<span class="when">parte stasera</span>`;
   };
   set(null);
@@ -805,7 +853,7 @@ function runSimulation() {
   const hero = (i) => {
     const k = i == null ? months : i, b = bands[k], paidK = initial + monthly * k;
     $("#sim-label").textContent = k === months ? `Tra ${years} anni, scenario centrale` : k === 0 ? "Oggi" : `Tra ${(k / 12).toFixed(1).replace(".", ",")} anni`;
-    $("#sim-big").innerHTML = `${NF(0).format(b[1])}<span class="cents"> €</span>`;
+    countTo($("#sim-big"), b[1], i == null, 0);
     $("#sim-delta").innerHTML = `<span class="${cls(b[1] - paidK)}">${esc(signedEuro(b[1] - paidK))}</span> <span class="when">rispetto ai ${NF(0).format(paidK)} € versati; 8 scenari su 10 tra ${NF(0).format(b[0])} e ${NF(0).format(b[2])} €</span>`;
   };
   hero(null);
