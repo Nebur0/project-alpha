@@ -214,7 +214,13 @@ def strategies_section(root: Path) -> list[dict[str, Any]]:
         except Exception:  # una configurazione rotta non deve spegnere la dashboard
             continue
         log = _read_csv(config.log)
-        row: dict[str, Any] = {"name": config.name, "broker": config.broker, "started": False}
+        row: dict[str, Any] = {
+            "name": config.name,
+            "broker": config.broker,
+            "budget": config.budget,
+            "ips": ips_section(config),
+            "started": False,
+        }
         if log is not None:
             real = log.loc[log["mode"] == "SUBMIT"]
             if not real.empty:
@@ -230,6 +236,19 @@ def strategies_section(root: Path) -> list[dict[str, Any]]:
                         "exposure": _clean(last["current_exposure"]),
                         "status": _clean(last["status"]),
                         "runs": int(len(real)),
+                        "peak_equity": _clean(last.get("peak_equity")),
+                        "daily_return": _clean(last.get("daily_return")),
+                        "target_weights": _json_cell(last.get("target_weights")),
+                        "current_weights": _json_cell(last.get("current_weights")),
+                        "history": [
+                            [_clean(ts), _clean(eq), _clean(dd)]
+                            for ts, eq, dd in zip(
+                                real["run_timestamp_utc"].tail(250),
+                                real["equity"].tail(250),
+                                real["drawdown"].tail(250),
+                                strict=True,
+                            )
+                        ],
                     }
                 )
         rows.append(row)
@@ -286,7 +305,11 @@ def news_section(root: Path) -> dict[str, Any]:
         return {"available": False, "items": []}
 
     cutoff = pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=NEWS_DAYS)
-    recent = [item for item in items if pd.Timestamp(item["created_at"]) >= cutoff][:NEWS_MAX]
+    window = [item for item in items if pd.Timestamp(item["created_at"]) >= cutoff]
+    # Le notizie sui propri ETF sono poche: non devono sparire sotto quelle di mercato.
+    keep = {id(item) for item in window[:NEWS_MAX]}
+    keep |= {id(item) for item in window if "portfolio" in item.get("feeds", [])}
+    recent = [item for item in window if id(item) in keep]
     return {
         "available": True,
         "total": len(items),

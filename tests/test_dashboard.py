@@ -95,7 +95,7 @@ def test_server_is_local_only_and_read_only(repo) -> None:
 
     try:
         with urllib.request.urlopen(f"{base}/") as response:
-            assert "Project Alpha" in response.read().decode("utf-8")
+            assert "<title>Alpha</title>" in response.read().decode("utf-8")
             assert "default-src 'none'" in response.headers["Content-Security-Policy"]
 
         with urllib.request.urlopen(f"{base}/api/overview") as response:
@@ -119,3 +119,53 @@ def test_page_has_no_external_resources() -> None:
 
     assert "http://" not in html.replace("http://127.0.0.1", "")
     assert "https://" not in html
+
+
+def test_strategies_section_includes_equity_history(tmp_path) -> None:
+    from project_alpha.dashboard.data import strategies_section
+
+    (tmp_path / "configs").mkdir()
+    shutil.copy(
+        Path(__file__).resolve().parents[1] / "configs" / "paper_permanente_v1.toml",
+        tmp_path / "configs" / "paper_permanente_v1.toml",
+    )
+    log = tmp_path / "reports" / "paper_permanente" / "paper_log.csv"
+    log.parent.mkdir(parents=True)
+    log.write_text(
+        "run_timestamp_utc,mode,status,equity,drawdown,current_exposure\n"
+        "2026-11-17T22:00:00+00:00,DRY_RUN,DRY_RUN,10000,0,0\n"
+        "2026-11-18T22:00:00+00:00,SUBMIT,SUBMITTED,10000,0,0\n"
+        "2026-11-19T22:00:00+00:00,SUBMIT,WITHIN_BANDS,10100,0,0.75\n",
+        encoding="utf-8",
+    )
+
+    (row,) = strategies_section(tmp_path)
+
+    assert row["budget"] == 10000.0
+    assert row["history"] == [
+        ["2026-11-18T22:00:00+00:00", 10000.0, 0.0],
+        ["2026-11-19T22:00:00+00:00", 10100.0, 0.0],
+    ]
+    assert row["ips"]["limits"]["stop_drawdown"] == -0.12
+    assert row["return"] == pytest.approx(0.01)
+
+
+def test_news_section_keeps_portfolio_news_beyond_the_cap(tmp_path, monkeypatch) -> None:
+    from project_alpha.dashboard import data
+
+    now = pd.Timestamp.now(tz="UTC")
+    items = [
+        {"id": i, "created_at": (now - pd.Timedelta(minutes=i)).isoformat(), "feeds": ["market"]}
+        for i in range(10)
+    ]
+    items.append(
+        {"id": 99, "created_at": (now - pd.Timedelta(hours=5)).isoformat(), "feeds": ["portfolio"]}
+    )
+    news = tmp_path / "data" / "news"
+    news.mkdir(parents=True)
+    (news / "news.json").write_text(json.dumps(items), encoding="utf-8")
+    monkeypatch.setattr(data, "NEWS_MAX", 3)
+
+    section = data.news_section(tmp_path)
+
+    assert [item["id"] for item in section["items"]] == [0, 1, 2, 99]
