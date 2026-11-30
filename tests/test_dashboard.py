@@ -169,3 +169,55 @@ def test_news_section_keeps_portfolio_news_beyond_the_cap(tmp_path, monkeypatch)
     section = data.news_section(tmp_path)
 
     assert [item["id"] for item in section["items"]] == [0, 1, 2, 99]
+
+
+def test_journal_merges_milestones_evenings_and_engine_events(tmp_path) -> None:
+    from project_alpha.dashboard.data import journal_section
+
+    (tmp_path / "configs").mkdir()
+    shutil.copy(
+        Path(__file__).resolve().parents[1] / "configs" / "paper_permanente_v1.toml",
+        tmp_path / "configs" / "paper_permanente_v1.toml",
+    )
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "diario.json").write_text(
+        json.dumps([{"date": "2026-01-02", "title": "Inizio", "text": "Prima tappa."}]),
+        encoding="utf-8",
+    )
+    now = pd.Timestamp.now(tz="UTC")
+    log = tmp_path / "reports" / "paper_permanente" / "paper_log.csv"
+    log.parent.mkdir(parents=True)
+    orders = json.dumps([{"symbol": "SPY", "side": "BUY", "quantity": 2, "reference_price": 500}])
+    frame = pd.DataFrame(
+        [
+            {
+                "run_timestamp_utc": (now - pd.Timedelta(days=2)).isoformat(),
+                "mode": "DRY_RUN",
+                "status": "DRY_RUN",
+                "equity": 10000,
+                "orders": "",
+            },
+            {
+                "run_timestamp_utc": (now - pd.Timedelta(days=1)).isoformat(),
+                "mode": "SUBMIT",
+                "status": "SUBMITTED",
+                "equity": 10000,
+                "orders": orders,
+            },
+        ]
+    )
+    frame.to_csv(log, index=False)
+    engine = tmp_path / "reports" / "paper" / "engine.log"
+    engine.parent.mkdir(parents=True)
+    stamp = (now - pd.Timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    engine.write_text(
+        f"{stamp} motore avviato\n{stamp} lavoro orario fallito: rete assente\n"
+        f"{stamp} lavoro serale: seduta 2026-11-30 (SUBMIT)\n",
+        encoding="utf-8",
+    )
+
+    items = journal_section(tmp_path)["items"]
+
+    assert [item["kind"] for item in items] == ["sistema", "problema", "sera", "progetto"]
+    assert items[2]["orders"] == [{"symbol": "SPY", "side": "BUY", "notional": 1000}]
+    assert items[3]["title"] == "Inizio"

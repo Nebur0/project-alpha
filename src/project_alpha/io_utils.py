@@ -17,6 +17,7 @@ import json
 import math
 import os
 import tempfile
+import time
 from collections.abc import Mapping
 from datetime import date, datetime
 from pathlib import Path
@@ -24,6 +25,26 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+
+REPLACE_ATTEMPTS = 6
+REPLACE_DELAY_SECONDS = 0.25
+
+
+def _replace(source: str, target: Path) -> None:
+    """``os.replace`` con qualche nuovo tentativo se Windows tiene il file occupato.
+
+    Su Windows la rinomina fallisce con "Accesso negato" se in quel momento un
+    altro programma (OneDrive, antivirus, la dashboard che legge) ha aperto il
+    file di destinazione; di solito si libera in pochi decimi di secondo.
+    """
+    for attempt in range(REPLACE_ATTEMPTS):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if attempt == REPLACE_ATTEMPTS - 1:
+                raise
+            time.sleep(REPLACE_DELAY_SECONDS * (attempt + 1))
 
 
 def to_json_safe(value: Any) -> Any:
@@ -105,7 +126,7 @@ def write_text_atomic(
             handle.flush()
             os.fsync(handle.fileno())
 
-        os.replace(temporary_name, target)
+        _replace(temporary_name, target)
     except BaseException:
         try:
             os.unlink(temporary_name)

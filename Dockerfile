@@ -15,6 +15,7 @@ RUN pip install --no-cache-dir . && useradd --create-home alpha
 COPY configs ./configs
 COPY reports/lab ./reports/lab
 COPY reports/research ./reports/research
+COPY docs/diario.json ./docs/diario.json
 
 # Dati e risultati vivono su volumi persistenti (vedi deploy/compose.yaml).
 RUN mkdir -p data reports/paper reports/paper_permanente reports/paper_crescita reports/paper_bitcoin && chown -R alpha:alpha /app
