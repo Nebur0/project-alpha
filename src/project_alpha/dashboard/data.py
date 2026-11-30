@@ -318,6 +318,94 @@ def news_section(root: Path) -> dict[str, Any]:
     }
 
 
+JOURNAL_DAYS = 120
+JOURNAL_MAX = 500
+
+
+def _engine_events(path: Path) -> list[dict[str, Any]]:
+    """Avvii ed errori del motore, dal suo registro."""
+    if not path.exists():
+        return []
+    events = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        stamp, _, message = line.partition(" ")
+        if not stamp[:4].isdigit():
+            continue
+        if message == "motore avviato":
+            events.append({"at": stamp, "kind": "sistema", "title": "App avviata"})
+        elif "errore" in message or "fallito" in message:
+            events.append(
+                {"at": stamp, "kind": "problema", "title": "Problema", "text": message[:240]}
+            )
+    return events
+
+
+def _evening_events(config: PaperConfig) -> list[dict[str, Any]]:
+    """Una voce per ogni sera di lavoro reale del portafoglio."""
+    log = _read_csv(config.log)
+    if log is None:
+        return []
+    events = []
+    for _, row in log.loc[log["mode"] == "SUBMIT"].iterrows():
+        orders = _json_cell(row.get("orders")) or []
+        events.append(
+            {
+                "at": _clean(row["run_timestamp_utc"]),
+                "kind": "sera",
+                "portfolio": config.name,
+                "status": _clean(row.get("status")),
+                "equity": _clean(row.get("equity")),
+                "daily_return": _clean(row.get("daily_return")),
+                "drawdown": _clean(row.get("drawdown")),
+                "orders": [
+                    {
+                        "symbol": order.get("symbol"),
+                        "side": order.get("side"),
+                        "notional": _clean(
+                            (order.get("quantity") or 0) * (order.get("reference_price") or 0)
+                        ),
+                    }
+                    for order in orders
+                    if isinstance(order, dict)
+                ],
+            }
+        )
+    return events
+
+
+def journal_section(root: Path) -> dict[str, Any]:
+    """Diario: tappe del progetto, sere di lavoro di ogni portafoglio, avvii ed errori."""
+    events: list[dict[str, Any]] = []
+    milestones = root / "docs" / "diario.json"
+    if milestones.exists():
+        for item in json.loads(milestones.read_text(encoding="utf-8")):
+            events.append(
+                {
+                    "at": f"{item['date']}T12:00:00+00:00",
+                    "kind": "progetto",
+                    "title": item["title"],
+                    "text": item.get("text", ""),
+                }
+            )
+    for path in sorted((root / "configs").glob("paper_*.toml")):
+        try:
+            config = load_paper_config(path, root=root)
+        except Exception:
+            continue
+        events.extend(_evening_events(config))
+    events.extend(_engine_events(root / "reports" / "paper" / "engine.log"))
+
+    cutoff = pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=JOURNAL_DAYS)
+    dated = []
+    for event in events:
+        stamp = pd.Timestamp(event["at"])
+        stamp = stamp.tz_localize("UTC") if stamp.tzinfo is None else stamp
+        if event["kind"] == "progetto" or stamp >= cutoff:
+            dated.append((stamp, event))
+    dated.sort(key=lambda pair: pair[0], reverse=True)
+    return {"available": bool(dated), "items": [event for _, event in dated[:JOURNAL_MAX]]}
+
+
 def overview(root: Path | str, config_path: Path | str) -> dict[str, Any]:
     """Tutto ciò che mostra la dashboard, in un'unica struttura JSON."""
     repo = Path(root)
@@ -340,4 +428,5 @@ def overview(root: Path | str, config_path: Path | str) -> dict[str, Any]:
         "strategies": strategies_section(repo),
         "simulator": simulator_section(repo),
         "engine": engine_section(repo),
+        "journal": journal_section(repo),
     }

@@ -60,7 +60,8 @@
   --glass: rgba(14, 24, 42, .8); --glow-strength: .30;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+body { overflow-x: hidden; }
 body {
   margin: 0; background: var(--bg); color: var(--text); min-height: 100vh;
   font: 15px/1.45 var(--body); font-variant-numeric: tabular-nums;
@@ -69,7 +70,7 @@ body {
 }
 /* l'atmosfera: un alone del colore del portafoglio scelto */
 .glow {
-  position: fixed; inset: -20vh -20vw auto; height: 75vh; pointer-events: none; z-index: 0;
+  position: fixed; inset: -20vh 0 auto; height: 75vh; pointer-events: none; z-index: 0;
   background: radial-gradient(60% 55% at 50% 0%, color-mix(in srgb, var(--accent) calc(var(--glow-strength) * 100%), transparent) 0%, transparent 70%);
   transition: background 500ms ease;
 }
@@ -217,6 +218,41 @@ details.inner summary { cursor: pointer; color: var(--text-2); font-size: 13px; 
 .sim-figs .value { font: 700 20px/1.2 var(--display); letter-spacing: -.02em; }
 .sim-figs .foot { color: var(--muted); font-size: 12.5px; }
 
+/* diario */
+.seg-scroll { overflow-x: auto; margin: 14px -20px 0; padding: 0 20px; scrollbar-width: none; }
+.seg-scroll::-webkit-scrollbar { display: none; }
+.seg-scroll .seg { white-space: nowrap; }
+.pane { margin-top: 8px; }
+.filters { display: flex; gap: 8px; overflow-x: auto; margin: 10px -20px 0; padding: 2px 20px 4px; scrollbar-width: none; }
+.filters::-webkit-scrollbar { display: none; }
+.filters .chip-btn { padding: 6px 12px; font-size: 13px; }
+.filters .chip-btn[aria-pressed="true"] { border-color: var(--text-2); background: var(--raise); color: var(--text); box-shadow: none; }
+.day { font: 700 15px/1.3 var(--display); color: var(--text-2); margin: 22px 0 8px; }
+.day::first-letter { text-transform: uppercase; }
+.evt { display: grid; grid-template-columns: 24px 1fr; gap: 10px; position: relative; padding-bottom: 12px; }
+.evt::before { content: ""; position: absolute; left: 11px; top: 26px; bottom: 0; width: 2px; background: var(--line); }
+.evt:last-child::before { display: none; }
+.evt .ic { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); color: var(--text-2); margin-top: 2px; }
+.evt .ic svg { width: 14px; height: 14px; }
+.evt .body { background: var(--raise); border: 1px solid var(--line); border-radius: 16px; padding: 11px 14px; min-width: 0; }
+.evt .body.plain { background: none; border: 0; padding: 3px 0 0; color: var(--muted); font-size: 13.5px; }
+.evt .t { font-weight: 700; font-family: var(--display); }
+.evt .when { color: var(--muted); font-size: 12.5px; font-weight: 400; margin-left: 6px; }
+.evt .x { color: var(--text-2); font-size: 14px; margin-top: 3px; }
+.evt.progetto .ic { background: color-mix(in srgb, var(--p-growth) 22%, var(--sunk)); color: var(--p-growth); }
+.evt.progetto .body { border-color: color-mix(in srgb, var(--p-growth) 35%, var(--line)); }
+.evt.problema .ic { background: color-mix(in srgb, var(--critical) 20%, var(--sunk)); color: var(--critical); }
+.evt.sera .ic { background: color-mix(in srgb, var(--p-core) 18%, var(--sunk)); color: var(--p-core); }
+.run { display: grid; grid-template-columns: 10px 1fr auto; gap: 4px 10px; align-items: baseline; padding: 7px 0; }
+.run + .run { border-top: 1px solid var(--line); }
+.run .d { width: 9px; height: 9px; border-radius: 50%; align-self: center; }
+.run .n { font-weight: 600; }
+.run .s { grid-column: 2 / 4; color: var(--muted); font-size: 13px; }
+.run .v { text-align: right; font-weight: 600; white-space: nowrap; }
+.run .v small { display: block; font-size: 12.5px; }
+.inst { display: flex; gap: 12px; align-items: flex-start; }
+.inst .sym { flex: none; min-width: 54px; font: 800 15px/1.6 var(--display); }
+
 /* notizie */
 .seg { display: inline-flex; background: var(--sunk); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
 .seg button { border: 0; background: none; border-radius: 999px; padding: 7px 16px; font-size: 14px; color: var(--text-2); cursor: pointer; }
@@ -343,18 +379,26 @@ details.inner summary { cursor: pointer; color: var(--text-2); font-size: 13px; 
   </section>
 
   <!-- NOTIZIE -->
-  <section class="view" id="v-notizie" aria-label="Notizie">
+  <section class="view" id="v-diario" aria-label="Diario">
     <header class="top"><span class="spacer"></span><button class="icon-btn theme" type="button" aria-label="Cambia tema chiaro o scuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></header>
-    <h1 class="page-title">Notizie</h1>
-    <p class="page-sub" id="news-hint">Solo da leggere: il sistema non le usa per decidere.</p>
-    <div class="news-tools" id="news">
-      <div class="seg" role="tablist">
-        <button type="button" class="tab active" data-feed="market" role="tab">Mercati</button>
-        <button type="button" class="tab" data-feed="portfolio" role="tab">I tuoi ETF</button>
-      </div>
-      <input type="search" id="news-q" placeholder="Cerca: Fed, inflazione, SPY…" aria-label="Cerca nelle notizie">
+    <h1 class="page-title">Diario</h1>
+    <p class="page-sub" id="diary-hint">Tutto quello che fa Alpha, sera per sera, le tappe del progetto e le notizie dei mercati.</p>
+    <div class="seg-scroll"><div class="seg" role="tablist" id="diary-tabs">
+      <button type="button" class="tab active" data-pane="attivita" role="tab">Attività</button>
+      <button type="button" class="tab" data-pane="mercati" role="tab">Mercati</button>
+      <button type="button" class="tab" data-pane="etf" role="tab">I tuoi ETF</button>
+      <button type="button" class="tab" data-pane="strumenti" role="tab">Strumenti</button>
+    </div></div>
+    <div class="pane" id="pane-attivita">
+      <div class="filters" id="journal-filters"></div>
+      <div id="journal-list"></div>
     </div>
-    <div id="news-list"></div>
+    <div class="pane" id="pane-news" hidden>
+      <div class="news-tools" id="news"><input type="search" id="news-q" placeholder="Cerca: Fed, inflazione, SPY…" aria-label="Cerca nelle notizie"></div>
+      <p class="hint" id="news-hint"></p>
+      <div id="news-list"></div>
+    </div>
+    <div class="pane" id="pane-strumenti" hidden><div id="instruments"></div></div>
   </section>
 </div>
 
@@ -364,8 +408,8 @@ details.inner summary { cursor: pointer; color: var(--text-2); font-size: 13px; 
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 9-9"/><path d="M15 6h6v6"/></svg>Oggi</button></li>
     <li><button type="button" data-view="futuro">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Futuro</button></li>
-    <li><button type="button" data-view="notizie">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>Notizie</button></li>
+    <li><button type="button" data-view="diario">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>Diario</button></li>
   </ul>
 </nav>
 <div class="tooltip" id="tip" role="status"></div>
@@ -408,6 +452,21 @@ const SCENARIO_TEXT = {
   strategy: "V1", passive_100: "Passivo al 100%", passive_static_same_exposure: "Passivo alla stessa esposizione di V1",
   passive_vol_target_10: "Passivo, vol target 10%", passive_vol_target_6: "Passivo, vol target 6%", half_passive_half_strategy: "Metà passivo, metà V1",
 };
+// I nomi veri degli strumenti
+const INSTRUMENTS = {
+  SPY: ["S&P 500", "Le 500 aziende più grandi degli Stati Uniti", "azioni"],
+  QQQ: ["Nasdaq 100", "Le 100 maggiori società del Nasdaq, soprattutto tecnologia", "azioni"],
+  IWM: ["Russell 2000", "2.000 piccole aziende americane", "azioni"],
+  EFA: ["Paesi sviluppati fuori dagli USA", "Europa, Giappone, Regno Unito, Australia e altri", "azioni"],
+  EEM: ["Mercati emergenti", "Cina, India, Taiwan, Brasile e altri", "azioni"],
+  IEF: ["Titoli di Stato USA 7–10 anni", "Prestiti al governo americano a media scadenza", "obbligazioni"],
+  LQD: ["Obbligazioni aziendali USA", "Prestiti a grandi aziende americane solide", "obbligazioni"],
+  TLT: ["Titoli di Stato USA 20+ anni", "Prestiti al governo a lunghissima scadenza: oscillano di più", "obbligazioni"],
+  GLD: ["Oro", "Oro fisico custodito in caveau", "reali"],
+  VNQ: ["Immobiliare USA", "Società che possiedono e affittano immobili (REIT)", "reali"],
+  IBIT: ["Bitcoin", "ETF che detiene bitcoin veri (BlackRock)", "cripto"],
+};
+const instName = (k) => (INSTRUMENTS[k] ? INSTRUMENTS[k][0] : k);
 const SEVERITY = { critical: ["--critical", "Da fare subito"], warning: ["--warning", "Da guardare"], info: ["--muted", "Da sapere"] };
 
 const ui = { view: "oggi", focus: "all", detail: null, drawn: new Set() };
@@ -578,7 +637,7 @@ function route() {
 function routeNow() {
   const h = (location.hash || "").slice(1);
   if (h.startsWith("p/")) { ui.view = "p"; ui.detail = decodeURIComponent(h.slice(2)); }
-  else ui.view = ["futuro", "notizie"].includes(h) ? h : "oggi";
+  else ui.view = h === "notizie" ? "diario" : ["futuro", "diario"].includes(h) ? h : "oggi";
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "v-" + ui.view));
   document.querySelectorAll(".tabbar button").forEach((b) => {
     const on = b.dataset.view === ui.view || (ui.view === "p" && b.dataset.view === "oggi");
@@ -741,7 +800,7 @@ function paintDetail(d) {
     <h2 class="sec">Come sono divisi i soldi</h2>
     <div class="list">
       <div class="note"><div class="split">${segs}</div>${invested < 0.995 ? `<span class="hint" style="display:block;margin:6px 0 0">${pct(1 - invested, 0)} in liquidità</span>` : ""}</div>
-      ${symbols.map((k) => { const g = GROUP[groups[k]] || ["Altro", "--muted"]; return `<div class="row alloc-row"><span class="sw" style="background:var(${g[1]})"></span><span class="k">${esc(k)}<span class="sub">${esc(g[0])}</span></span><span class="v">${pct(tw[k] || 0)}${r.current_weights ? `<span class="now">ora ${pct(cw[k] || 0)}</span>` : ""}</span></div>`; }).join("")}
+      ${symbols.map((k) => { const g = GROUP[groups[k]] || ["Altro", "--muted"]; return `<div class="row alloc-row"><span class="sw" style="background:var(${g[1]})"></span><span class="k">${esc(instName(k))}<span class="sub">${esc(k)}, ${esc(g[0].toLowerCase())}</span></span><span class="v">${pct(tw[k] || 0)}${r.current_weights ? `<span class="now">ora ${pct(cw[k] || 0)}</span>` : ""}</span></div>`; }).join("")}
     </div>`;
   if (isCore) {
     h += `<h2 class="sec">Ordini dell'ultima sera</h2><div id="orders"></div>
@@ -799,6 +858,7 @@ function render(d) {
   window.__data = d;
   paint(d);
   try { renderNews(); } catch (e) {}
+  try { renderJournal(); } catch (e) {}
   try { setupSimulator(d); } catch (e) {}
 }
 async function load() {
@@ -900,35 +960,120 @@ function setupSimulator(d) {
   if (ui.view === "futuro") runSimulation();
 }
 
+// ---------- diario ----------
+const diary = { pane: "attivita", filter: "all" };
+const ICONS = {
+  sera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  progetto: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>',
+  sistema: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/></svg>',
+  problema: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 7v6"/><path d="M12 17h.01"/></svg>',
+};
+const dayLabel = (d) => d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+
+function runLine(e) {
+  const info = portfolio(e.portfolio), orders = e.orders || [];
+  const buys = orders.filter((o) => o.side === "BUY"), sells = orders.filter((o) => o.side !== "BUY");
+  const sum = (list) => list.reduce((t, o) => t + (o.notional || 0), 0);
+  let what;
+  if (orders.length) {
+    const parts = [];
+    if (buys.length) parts.push(`comprato ${buys.length === 1 ? instName(buys[0].symbol) : buys.length + " strumenti"} per ${euro(sum(buys))}`);
+    if (sells.length) parts.push(`venduto ${sells.length === 1 ? instName(sells[0].symbol) : sells.length + " strumenti"} per ${euro(sum(sells))}`);
+    what = parts.join(", ") + (e.status === "SUBMITTED" ? ", eseguito all'apertura" : "");
+  } else if (e.status === "WITHIN_BANDS") {
+    what = "nessun ordine, pesi dentro le soglie";
+  } else what = (STATUS_TEXT[e.status] || e.status || "").toLowerCase();
+  return `<div class="run"><span class="d" style="background:var(${info.color})"></span><span class="n">${esc(info.name)}</span>
+    <span class="v">${euro(e.equity)}${e.daily_return != null ? `<small class="${cls(e.daily_return)}">${esc(signed(e.daily_return, 2))}</small>` : ""}</span>
+    <span class="s">${esc(what.charAt(0).toUpperCase() + what.slice(1))}${orders.length > 1 ? `: ${orders.map((o) => esc(o.symbol)).join(", ")}` : ""}</span></div>`;
+}
+
+function renderJournal() {
+  const j = (window.__data && window.__data.journal) || { available: false, items: [] };
+  const list = $("#journal-list");
+  if (!j.available) { list.innerHTML = `<div class="empty">Il diario si riempie dalla prima sera di lavoro.</div>`; return; }
+  const filters = [["all", "Tutto"], ["sera", "Sere di lavoro"], ["progetto", "Tappe del progetto"], ["sistema", "Sistema"]];
+  $("#journal-filters").innerHTML = filters.map(([k, l]) => `<button type="button" class="chip-btn" data-f="${k}" aria-pressed="${diary.filter === k}">${l}</button>`).join("");
+  document.querySelectorAll("#journal-filters .chip-btn").forEach((b) => b.addEventListener("click", () => { diary.filter = b.dataset.f; renderJournal(); }));
+  const keep = (e) => diary.filter === "all" || e.kind === diary.filter || (diary.filter === "sistema" && e.kind === "problema");
+  // le sere di lavoro dello stesso giorno diventano una sola voce
+  const groups = [];
+  for (const e of j.items.filter(keep)) {
+    const d = new Date(e.at), day = dayLabel(d);
+    let g = groups[groups.length - 1];
+    if (!g || g.day !== day) { g = { day, items: [] }; groups.push(g); }
+    if (e.kind === "sera") {
+      const same = g.items.find((x) => x.kind === "sera-group");
+      if (same) same.runs.push(e); else g.items.push({ kind: "sera-group", at: e.at, runs: [e] });
+    } else if (e.kind === "sistema") {
+      const same = g.items.find((x) => x.kind === "sistema");
+      if (same) same.times.push(e.at); else g.items.push({ ...e, times: [e.at] });
+    } else g.items.push(e);
+  }
+  let html = "";
+  for (const g of groups.slice(0, 90)) {
+    html += `<div class="day">${esc(g.day)}</div>`;
+    for (const e of g.items) {
+      if (e.kind === "sera-group") {
+        e.runs.sort((a, b) => ORDER.indexOf(a.portfolio) - ORDER.indexOf(b.portfolio));
+        const moved = e.runs.filter((r) => (r.orders || []).length).length;
+        html += `<div class="evt sera"><span class="ic">${ICONS.sera}</span><div class="body"><div class="t">Lavoro serale<span class="when">${time(e.at)}</span></div>
+          <div class="x" style="margin-bottom:4px">${moved ? `${moved === 1 ? "Un portafoglio ha" : moved + " portafogli hanno"} fatto ordini.` : "Controllati tutti i portafogli: nessun ordine necessario."}</div>
+          ${e.runs.map(runLine).join("")}</div></div>`;
+      } else if (e.kind === "progetto") {
+        html += `<div class="evt progetto"><span class="ic">${ICONS.progetto}</span><div class="body"><div class="t">${esc(e.title)}</div><div class="x">${esc(e.text)}</div></div></div>`;
+      } else if (e.kind === "problema") {
+        html += `<div class="evt problema"><span class="ic">${ICONS.problema}</span><div class="body"><div class="t">Problema<span class="when">${time(e.at)}</span></div><div class="x">${esc(e.text)}</div></div></div>`;
+      } else {
+        const t = e.times.slice().sort().map(time);
+        html += `<div class="evt sistema"><span class="ic">${ICONS.sistema}</span><div class="body plain">${t.length === 1 ? `App avviata alle ${t[0]}` : `App avviata ${t.length} volte (${t.join(", ")})`}</div></div>`;
+      }
+    }
+  }
+  list.innerHTML = html || `<div class="empty">Niente da mostrare con questo filtro.</div>`;
+}
+
+function renderInstruments() {
+  const order = ["azioni", "obbligazioni", "reali", "cripto"];
+  const used = {};
+  for (const r of (window.__data && window.__data.strategies) || []) for (const k of Object.keys((r.ips && r.ips.weights) || {})) (used[k] = used[k] || []).push(portfolio(r.name).name);
+  $("#instruments").innerHTML = order.map((g) => {
+    const rows = Object.entries(INSTRUMENTS).filter(([, v]) => v[2] === g);
+    return `<h2 class="sec">${esc(GROUP[g][0])}</h2><div class="list">${rows.map(([k, v]) => `<div class="row inst"><span class="sym" style="color:var(${GROUP[g][1]})">${esc(k)}</span><span class="k"><strong style="color:var(--text)">${esc(v[0])}</strong><span class="sub">${esc(v[1])}${used[k] ? `. In: ${esc(used[k].join(", "))}` : ""}</span></span></div>`).join("")}</div>`;
+  }).join("");
+}
+
 // ---------- notizie ----------
-const newsState = { feed: "market", q: "", items: [], stamp: null };
+const newsState = { feed: "market", q: "" };
 function renderNews() {
   const list = $("#news-list");
   const n = (window.__data && window.__data.news) || { available: false };
-  if (!n.available) {
-    list.innerHTML = `<div class="empty">Ancora nessuna notizia: il sistema le scarica ogni ora.</div>`;
-    return;
-  }
+  if (!n.available) { list.innerHTML = `<div class="empty">Ancora nessuna notizia: il sistema le scarica ogni ora.</div>`; return; }
   const q = newsState.q.trim().toLowerCase();
   const rows = n.items.filter((it) => it.feeds.includes(newsState.feed)).filter((it) =>
     !q || (it.headline + " " + it.summary + " " + it.symbols.join(" ")).toLowerCase().includes(q));
-  $("#news-hint").textContent = `Solo da leggere: il sistema non le usa per decidere. ${rows.length} notizie, aggiornate ${datetime(n.updated)}.`;
+  $("#news-hint").textContent = `${rows.length} notizie, aggiornate ${datetime(n.updated)}. Solo da leggere: il sistema non le usa per decidere.`;
   if (!rows.length) { list.innerHTML = `<div class="empty">${q ? "Nessuna notizia per questa ricerca." : newsState.feed === "portfolio" ? "Negli ultimi giorni nessuna notizia parla direttamente dei tuoi ETF." : "Nessuna notizia recente."}</div>`; return; }
   let html = "", day = "";
   for (const it of rows.slice(0, 200)) {
     const d = new Date(it.created_at);
-    const label = d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+    const label = dayLabel(d);
     if (label !== day) { day = label; html += `<div class="news-day">${esc(label)}</div>`; }
-    const chips = it.symbols.slice(0, 6).map((s) => `<span class="chip">${esc(s)}</span>`).join("");
+    const chips = it.symbols.slice(0, 6).map((s) => `<span class="chip" title="${esc(instName(s))}">${esc(INSTRUMENTS[s] ? s + " · " + instName(s) : s)}</span>`).join("");
     const title = it.url && /^https?:\/\//.test(it.url)
       ? `<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.headline)}</a>` : `<strong>${esc(it.headline)}</strong>`;
-    html += `<div class="news-item">${title}<div class="news-meta">${d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}, ${esc(it.source)}${chips}</div>${it.summary ? `<div class="news-sum">${esc(it.summary)}</div>` : ""}</div>`;
+    html += `<div class="news-item">${title}<div class="news-meta">${time(it.created_at)}, ${esc(it.source)}${chips}</div>${it.summary ? `<div class="news-sum">${esc(it.summary)}</div>` : ""}</div>`;
   }
   list.innerHTML = html;
 }
-document.querySelectorAll("#news .tab").forEach((b) => b.addEventListener("click", () => {
-  document.querySelectorAll("#news .tab").forEach((x) => x.classList.toggle("active", x === b));
-  newsState.feed = b.dataset.feed; renderNews();
+document.querySelectorAll("#diary-tabs .tab").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#diary-tabs .tab").forEach((x) => x.classList.toggle("active", x === b));
+  diary.pane = b.dataset.pane;
+  $("#pane-attivita").hidden = diary.pane !== "attivita";
+  $("#pane-news").hidden = !["mercati", "etf"].includes(diary.pane);
+  $("#pane-strumenti").hidden = diary.pane !== "strumenti";
+  if (diary.pane === "mercati" || diary.pane === "etf") { newsState.feed = diary.pane === "etf" ? "portfolio" : "market"; renderNews(); }
+  if (diary.pane === "strumenti") renderInstruments();
 }));
 $("#news-q").addEventListener("input", (e) => { newsState.q = e.target.value; renderNews(); });
 

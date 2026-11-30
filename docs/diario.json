@@ -1,0 +1,21 @@
+[
+  {"date": "2026-07-10", "title": "Nasce Project Alpha", "text": "Primo motore di ricerca: statistiche delle operazioni e verifica su dati mai visti (out-of-sample)."},
+  {"date": "2026-07-31", "title": "Verifica a finestre mobili", "text": "Le strategie vengono ottimizzate e controllate a finestre mobili (walk-forward), per non adattarsi al passato."},
+  {"date": "2026-08-27", "title": "Punteggio robusto", "text": "Le combinazioni di parametri si scelgono con un punteggio che premia la stabilità, non il risultato migliore per caso."},
+  {"date": "2026-11-07", "title": "Regole di rischio e IPS", "text": "Scritto il documento delle regole (IPS): 10.000 € di budget, perdita massima 15%, profilo intermedio. Nasce il Risk Engine che blocca gli ordini fuori regola."},
+  {"date": "2026-11-07", "title": "V1 congelata", "text": "La strategia V1 sui 15 titoli non batte un portafoglio passivo: viene congelata e resta solo come ricerca."},
+  {"date": "2026-11-07", "title": "Paper trading su Alpaca", "text": "Il portafoglio principale (60% azioni, 30% obbligazioni, 10% oro e immobiliare) inizia a girare con soldi finti su Alpaca."},
+  {"date": "2026-11-10", "title": "App sull'iPhone con notifiche", "text": "La dashboard diventa un'app installabile sull'iPhone, raggiungibile con Tailscale, con notifiche push ogni sera."},
+  {"date": "2026-11-10", "title": "Sotto-conto virtuale", "text": "Il sistema gestisce solo i suoi 10.000 € anche se il conto Alpaca è più grande."},
+  {"date": "2026-11-11", "title": "Primo ordine vero in paper", "text": "Il principale compra i suoi 10 ETF per la prima volta."},
+  {"date": "2026-11-17", "title": "Torneo delle strategie", "text": "Otto strategie sugli ETF provate con regole scritte prima dei risultati: nessuna batte in modo significativo il principale. Il portafoglio permanente è promettente."},
+  {"date": "2026-11-17", "title": "Parte il Permanente", "text": "Seconda prova in parallelo: azioni, titoli di Stato lunghi e oro al 25% ciascuno, più liquidità."},
+  {"date": "2026-11-17", "title": "Notizie e sentinella oraria", "text": "Ogni ora il sistema scarica le notizie e controlla i portafogli; avvisa se un giorno va male."},
+  {"date": "2026-11-17", "title": "Simulatore del futuro", "text": "Gli scenari di accumulo con versamenti mensili, ricavati dai rendimenti del passato."},
+  {"date": "2026-11-18", "title": "Laboratorio intraday", "text": "Cinque regole sulle candele da 15 minuti, comprando e vendendo allo scoperto: nessuna supera i costi. Il trading giornaliero viene scartato."},
+  {"date": "2026-11-23", "title": "Parte Crescita", "text": "Terza prova in parallelo: 80% azioni, senza freno sulla volatilità, protezioni più larghe."},
+  {"date": "2026-11-24", "title": "Parte Bitcoin", "text": "Quarta prova: 1.000 € su IBIT, dentro quando il prezzo è sopra la media di 200 giorni, fuori quando scende."},
+  {"date": "2026-11-24", "title": "Stress dei costi", "text": "La V1 viene riprovata con costi di esecuzione più alti (0, 5, 10, 20 punti base) per vedere quanto regge."},
+  {"date": "2026-11-27", "title": "Pronto per il cloud", "text": "Script per spostare tutto su un server, così il sistema lavora anche con il PC spento."},
+  {"date": "2026-12-01", "title": "Nuova app", "text": "Restyling completo: numero che segue il dito, pagina per ogni portafoglio, effetti visivi e il Diario."}
+]
