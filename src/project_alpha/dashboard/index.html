@@ -3,205 +3,365 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Project Alpha</title>
+<title>Alpha</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alpha">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#10213a">
+<meta name="theme-color" content="#0e1726">
 <style>
 :root {
   color-scheme: light;
-  --surface-0: #f4f3f0;
-  --surface-1: #fcfcfb;
-  --border: #e2e0da;
-  --grid: #ecebe6;
-  --text-primary: #0b0b0b;
-  --text-secondary: #52514e;
-  --text-muted: #7a7974;
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --good: #0ca30c;
-  --warning: #fab219;
-  --serious: #ec835a;
+  --bg: #eef2f7;
+  --panel: #ffffff;
+  --panel-2: #f5f8fc;
+  --line: #dce3ec;
+  --text: #0e1726;
+  --text-2: #3d4b60;
+  --muted: #66758c;
+  --up: #108a5e;
+  --down: #c8443a;
+  --p-core: #1f6fd1;
+  --p-perm: #a87b10;
+  --p-growth: #6c4fd6;
+  --p-btc: #c8660a;
+  --warning: #d99a06;
+  --serious: #e0703f;
   --critical: #d03b3b;
-  --good-text: #006300;
-  --critical-text: #b02a2a;
+  --good: #108a5e;
+  --tabbar: rgba(255, 255, 255, .86);
+  --display: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* nomi usati dai grafici */
+  --grid: var(--line);
+  --series-1: var(--p-core);
+  --series-2: var(--p-perm);
+  --surface-0: var(--bg);
+  --surface-1: var(--panel);
+  --text-primary: var(--text);
+  --text-secondary: var(--text-2);
+  --text-muted: var(--muted);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --surface-0: #121211;
-    --surface-1: #1a1a19;
-    --border: #2f2f2c;
-    --grid: #262624;
-    --text-primary: #f0efec;
-    --text-secondary: #c3c2b7;
-    --text-muted: #8f8e86;
-    --series-1: #3987e5;
-    --series-2: #d95926;
-    --good-text: #4cc94c;
-    --critical-text: #ef7b7b;
+    --bg: #0e1726; --panel: #15233a; --panel-2: #1b2c47; --line: #263a58;
+    --text: #eaf0f7; --text-2: #b4c2d6; --muted: #8193ad;
+    --up: #4fd1a1; --down: #ff8b7b;
+    --p-core: #5aa9ff; --p-perm: #e8b84a; --p-growth: #a98bff; --p-btc: #f7931a;
+    --warning: #f2c14e; --serious: #f08a5d; --critical: #ff6b6b; --good: #4fd1a1;
+    --tabbar: rgba(21, 35, 58, .86);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface-0: #121211;
-  --surface-1: #1a1a19;
-  --border: #2f2f2c;
-  --grid: #262624;
-  --text-primary: #f0efec;
-  --text-secondary: #c3c2b7;
-  --text-muted: #8f8e86;
-  --series-1: #3987e5;
-  --series-2: #d95926;
-  --good-text: #4cc94c;
-  --critical-text: #ef7b7b;
+  --bg: #0e1726; --panel: #15233a; --panel-2: #1b2c47; --line: #263a58;
+  --text: #eaf0f7; --text-2: #b4c2d6; --muted: #8193ad;
+  --up: #4fd1a1; --down: #ff8b7b;
+  --p-core: #5aa9ff; --p-perm: #e8b84a; --p-growth: #a98bff; --p-btc: #f7931a;
+  --warning: #f2c14e; --serious: #f08a5d; --critical: #ff6b6b; --good: #4fd1a1;
+  --tabbar: rgba(21, 35, 58, .86);
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0;
-  background: var(--surface-0);
-  color: var(--text-primary);
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-variant-numeric: tabular-nums;
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.45 var(--body); font-variant-numeric: tabular-nums;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
 }
-header {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding: 18px 24px; border-bottom: 1px solid var(--border); background: var(--surface-1);
-  padding-top: max(18px, env(safe-area-inset-top));
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--p-core); outline-offset: 2px; border-radius: 6px; }
+
+/* barra in alto */
+.top {
+  max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) 20px 4px;
 }
-#push-wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 0; }
-.btn {
-  font: inherit; font-size: 13.5px; font-weight: 600; border-radius: 8px; padding: 8px 14px; cursor: pointer;
-  border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);
+.brand { font: 800 22px/1 var(--display); letter-spacing: -.02em; }
+.brand span { color: var(--muted); font-weight: 600; }
+.top .spacer { flex: 1; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--panel); display: grid; place-items: center; cursor: pointer; color: var(--text-2);
 }
-.btn.primary { background: var(--series-1); border-color: var(--series-1); color: #fff; }
-.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-#news-wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
-#sim-wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 16px; }
-#sim-chart { max-width: 760px; }
-.sim-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-.sim-form label { display: grid; gap: 4px; font-size: 12.5px; color: var(--text-secondary); }
-.sim-form input, .sim-form select { font: inherit; font-size: 14px; padding: 7px 9px; border-radius: 8px;
-  border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); }
-.news-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-.tabs { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-.tab { font: inherit; font-size: 13px; padding: 6px 12px; border: 0; background: var(--surface-0); color: var(--text-secondary); cursor: pointer; }
-.tab.active { background: var(--series-1); color: #fff; }
-#news-q { flex: 1; min-width: 180px; font: inherit; font-size: 13.5px; padding: 7px 10px; border-radius: 8px;
-  border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); }
-.news-day { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin: 14px 0 6px; text-transform: capitalize; }
-.news-item { padding: 8px 0; border-bottom: 1px solid var(--grid); }
-.news-item a { color: var(--text-primary); text-decoration: none; font-weight: 600; }
-.news-item a:hover { text-decoration: underline; }
-.news-meta { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
-.news-sum { color: var(--text-secondary); font-size: 13px; margin-top: 3px; }
-.chip { display: inline-block; font-size: 11px; border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; margin-left: 4px; color: var(--text-secondary); }
-header h1 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
-header .sub { color: var(--text-secondary); font-size: 13px; }
-header .spacer { flex: 1; }
-header button {
-  font: inherit; font-size: 13px; color: var(--text-secondary); background: none;
-  border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; cursor: pointer;
+.icon-btn svg { width: 18px; height: 18px; }
+
+main { max-width: 980px; margin: 0 auto; padding: 8px 20px 24px; }
+.view { display: none; }
+.view.active { display: block; }
+
+/* stato del giorno: la frase in alto */
+.status { padding: 18px 0 22px; }
+.status h1 {
+  font: 800 clamp(30px, 7vw, 44px)/1.05 var(--display); letter-spacing: -.03em; margin: 0;
 }
-main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 16px; }
-.card {
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
-  padding: 16px 18px; min-width: 0;
+.status p { margin: 8px 0 0; color: var(--text-2); font-size: 14.5px; max-width: 60ch; }
+.status .ok { color: var(--up); }
+
+h2.sec {
+  font: 700 19px/1.2 var(--display); letter-spacing: -.01em; margin: 28px 0 10px;
 }
-.card h2 { font-size: 14px; margin: 0 0 2px; }
-.card .hint { color: var(--text-muted); font-size: 12.5px; margin: 0 0 12px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-.tile .label { color: var(--text-secondary); font-size: 12.5px; }
-.tile .value { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-top: 2px; }
-.tile .foot { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
-.pill {
-  display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600;
-  border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; color: var(--text-primary);
+.sec-note { color: var(--muted); font-size: 13.5px; margin: -4px 0 12px; max-width: 64ch; }
+
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; min-width: 0;
 }
-.pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+.panel + .panel { margin-top: 12px; }
+.panel h3 { font: 700 15.5px/1.3 var(--display); margin: 0 0 2px; }
+.hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+
+/* confronto: la gara dei portafogli */
+.race { padding: 14px 10px 8px 4px; }
+.race .chart svg text { font-size: 12px; }
+
+/* righe portafoglio */
+.lanes { list-style: none; margin: 12px 0 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.lane { display: grid; grid-template-columns: 6px 1fr auto; gap: 0 14px; align-items: center; padding: 14px 18px 14px 0; }
+.lane + .lane { border-top: 1px solid var(--line); }
+.lane .bar { align-self: stretch; border-radius: 0 4px 4px 0; }
+.lane .name { font: 700 16px/1.2 var(--display); }
+.lane .what { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.lane .fig { text-align: right; }
+.lane .eq { font: 700 18px/1.2 var(--display); letter-spacing: -.01em; }
+.lane .ret { font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+.lane .badge { display: inline-block; font-size: 12px; color: var(--text-2); background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-top: 6px; }
+.lane.link { cursor: pointer; }
+.lane.link:hover { background: var(--panel-2); }
+.pos { color: var(--up); }
+.neg { color: var(--down); }
+
+/* avvisi */
+.alerts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.alert { display: grid; grid-template-columns: 10px 1fr; gap: 12px; align-items: start; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.alert .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; }
+.alert strong { display: block; font-size: 13px; color: var(--text-2); }
+.banner { border: 1px solid var(--critical); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+.banner strong { color: var(--critical); }
+
+/* numeri del principale */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.stat { padding: 14px 16px; }
+.stat:nth-child(odd) { border-right: 1px solid var(--line); }
+.stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+.stat .label { color: var(--muted); font-size: 13px; }
+.stat .value { font: 700 22px/1.2 var(--display); letter-spacing: -.02em; margin-top: 2px; }
+.stat .foot { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+@media (min-width: 760px) {
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat:nth-child(odd) { border-right: 0; }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat:nth-child(n+3) { border-top: 0; }
+}
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-top: 12px; }
+.grid2 .panel + .panel { margin-top: 0; }
+
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.pill .dot { width: 9px; height: 9px; border-radius: 50%; }
+
+/* grafici */
 .chart { position: relative; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.chart text { fill: var(--text-muted); font-size: 11px; }
+.chart text { fill: var(--muted); font-size: 11px; font-family: var(--body); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); margin-bottom: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .tooltip {
-  position: absolute; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
-  border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-size: 12px;
-  box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; display: none; z-index: 2;
+  position: absolute; pointer-events: none; background: var(--panel); color: var(--text);
+  border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 12.5px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .18); white-space: nowrap; display: none; z-index: 20;
 }
-.tooltip .muted { color: var(--text-secondary); }
-.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 8px; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { text-align: left; color: var(--text-secondary); font-weight: 500; border-bottom: 1px solid var(--border); padding: 6px 8px; }
-td { border-bottom: 1px solid var(--grid); padding: 6px 8px; }
+.tooltip .muted { color: var(--text-2); }
+
+/* tabelle */
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { text-align: left; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--line); padding: 6px 8px; }
+td { border-bottom: 1px solid var(--line); padding: 7px 8px; }
+tr:last-child td { border-bottom: 0; }
 td.num, th.num { text-align: right; }
 .table-wrap { overflow-x: auto; }
-.empty { color: var(--text-secondary); background: var(--surface-0); border: 1px dashed var(--border); border-radius: 8px; padding: 14px; }
-.empty code { font-size: 12.5px; }
-.pos { color: var(--good-text); }
-.neg { color: var(--critical-text); }
-details summary { cursor: pointer; color: var(--text-secondary); font-size: 12.5px; margin-top: 10px; }
-.banner { border-radius: 8px; padding: 10px 14px; border: 1px solid var(--critical); color: var(--text-primary); }
-.banner strong { color: var(--critical-text); }
-.err { color: var(--critical-text); }
-.alerts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.alerts li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-@media (max-width: 520px) { header { padding: 14px 16px; } .tile .value { font-size: 20px; } }
+.empty { color: var(--text-2); background: var(--panel-2); border-radius: 12px; padding: 14px; font-size: 14px; }
+.empty code, code { font-size: 12.5px; }
+details.more { margin-top: 12px; }
+details.more > summary { cursor: pointer; font: 700 15.5px/1.3 var(--display); list-style: none; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: "+"; float: right; color: var(--muted); font-weight: 400; }
+details.more[open] > summary::after { content: "–"; }
+details.more > .panel { margin-top: 8px; }
+details.inner summary { cursor: pointer; color: var(--text-2); font-size: 13px; margin-top: 10px; }
+.err { color: var(--critical); }
+
+/* pulsanti e form */
+.btn {
+  font-size: 14px; font-weight: 600; border-radius: 999px; padding: 9px 16px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+}
+.btn.primary { background: var(--p-core); border-color: var(--p-core); color: #fff; }
+.btn:disabled { opacity: .6; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.form label { display: grid; gap: 5px; font-size: 13px; color: var(--text-2); }
+.form input, .form select, #news-q {
+  font: inherit; font-size: 16px; padding: 9px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--text); width: 100%;
+}
+.sim-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin: 16px 0 6px; }
+.sim-figs .label { color: var(--muted); font-size: 13px; }
+.sim-figs .value { font: 700 22px/1.2 var(--display); letter-spacing: -.02em; }
+.sim-figs .value.big { font-size: 30px; }
+.sim-figs .foot { color: var(--muted); font-size: 12.5px; }
+@media (min-width: 760px) { .sim-figs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* notizie */
+.seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: none; border-radius: 999px; padding: 6px 14px; font-size: 13.5px; color: var(--text-2); cursor: pointer; }
+.seg button.active { background: var(--panel); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.news-tools { display: grid; gap: 10px; margin-bottom: 6px; }
+.news-day { font: 700 14px/1.3 var(--display); color: var(--text-2); margin: 18px 0 4px; }
+.news-day::first-letter { text-transform: uppercase; }
+.news-item { padding: 11px 0; border-bottom: 1px solid var(--line); }
+.news-item a { text-decoration: none; font-weight: 600; }
+.news-item a:hover { text-decoration: underline; }
+.news-meta { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.news-sum { color: var(--text-2); font-size: 13.5px; margin-top: 4px; }
+.chip { display: inline-block; font-size: 11.5px; color: var(--text-2); background: var(--panel-2); border-radius: 6px; padding: 0 6px; margin-left: 5px; }
+
+/* barra delle sezioni in basso (come un'app) */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  background: var(--tabbar); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+}
+.tabbar ul { list-style: none; margin: 0 auto; padding: 0; max-width: 520px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.tabbar button {
+  width: 100%; border: 0; background: none; cursor: pointer; display: grid; justify-items: center; gap: 2px;
+  padding: 6px 0; color: var(--muted); font-size: 11px; font-weight: 600;
+}
+.tabbar svg { width: 24px; height: 24px; }
+.tabbar button[aria-current="page"] { color: var(--p-core); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .race path.line { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 900ms ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>Project Alpha</h1>
-  <span class="sub" id="subtitle">Caricamento…</span>
+<header class="top">
+  <div class="brand">Alpha <span id="brand-sub"></span></div>
   <span class="spacer"></span>
-  <span class="sub" id="updated"></span>
-  <button id="theme" type="button" aria-label="Cambia tema">Tema</button>
+  <button class="icon-btn" id="theme" type="button" aria-label="Cambia tema chiaro o scuro">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
 </header>
-<div id="push-wrap"><section class="card" id="push" aria-label="Notifiche"><h2>Notifiche sul telefono</h2><p class="hint" id="push-status">Verifica in corso…</p><div class="btn-row" id="push-actions"></div></section></div>
-<main id="app"><div class="card">Caricamento dati…</div></main>
-<div id="sim-wrap"><section class="card" id="sim" aria-label="Simulatore">
-  <h2>Simulatore di accumulo</h2>
-  <p class="hint" id="sim-hint">Quanto potrebbe valere il portafoglio versando ogni mese. Forchette ricavate ricombinando a caso i rendimenti mensili storici (dopo i costi): non sono promesse. Il periodo non contiene crisi come il 2008, quindi lo scenario cattivo potrebbe essere peggiore.</p>
-  <div class="sim-form">
-    <label>Strategia<select id="sim-strategy"></select></label>
-    <label>Capitale iniziale (€)<input id="sim-initial" type="number" min="0" step="500" value="10000"></label>
-    <label>Versamento mensile (€)<input id="sim-monthly" type="number" min="0" step="50" value="300"></label>
-    <label>Anni<input id="sim-years" type="number" min="1" max="40" step="1" value="10"></label>
-  </div>
-  <div class="tiles" id="sim-tiles" style="margin-top:12px"></div>
-  <div class="legend" style="margin-top:12px"><span><i style="background:var(--series-1)"></i>Scenario centrale</span><span><i style="background:var(--series-1);opacity:.25"></i>Forchetta 10–90%</span><span><i style="background:var(--text-muted)"></i>Totale versato</span></div>
-  <div class="chart" id="sim-chart"></div>
-</section></div>
-<div id="news-wrap"><section class="card" id="news" aria-label="Notizie">
-  <h2>Notizie</h2>
-  <p class="hint" id="news-hint">Solo informazione: il sistema non le usa per decidere.</p>
-  <div class="news-tools">
-    <div class="tabs" role="tablist">
-      <button type="button" class="tab active" data-feed="portfolio" role="tab">I tuoi ETF</button>
-      <button type="button" class="tab" data-feed="market" role="tab">Mercati</button>
-    </div>
-    <input type="search" id="news-q" placeholder="Cerca (es. Fed, inflazione, SPY)" aria-label="Cerca nelle notizie">
-  </div>
-  <div id="news-list"></div>
-</section></div>
-<div class="tooltip" id="tip" role="status"></div>
 
+<main>
+  <!-- OGGI -->
+  <section class="view active" id="v-oggi" aria-label="Oggi">
+    <div class="status" id="status"><h1>Un attimo…</h1><p>Leggo i dati dal sistema.</p></div>
+    <div id="alerts"></div>
+
+    <h2 class="sec">Stessa partenza, strade diverse</h2>
+    <p class="sec-note">Rendimento di ogni portafoglio dal suo primo giorno. Soldi finti, regole vere: conta il confronto dopo mesi, non dopo giorni.</p>
+    <div class="panel race"><div class="chart" id="c-race"></div></div>
+    <ul class="lanes" id="lanes"></ul>
+
+    <h2 class="sec">Notifiche</h2>
+    <div class="panel" id="push">
+      <p class="hint" id="push-status" style="margin:0">Verifica in corso…</p>
+      <div class="btn-row" id="push-actions"></div>
+    </div>
+  </section>
+
+  <!-- PRINCIPALE -->
+  <section class="view" id="v-principale" aria-label="Portafoglio principale">
+    <div class="status"><h1>Principale</h1><p id="core-sub">60% azioni, 30% obbligazioni, 10% oro e immobiliare, con freno sulla volatilità.</p></div>
+    <div id="core"></div>
+  </section>
+
+  <!-- FUTURO -->
+  <section class="view" id="v-futuro" aria-label="Simulatore">
+    <div class="status"><h1>Futuro</h1><p id="sim-hint">Quanto potrebbe valere il capitale versando ogni mese. Le forchette nascono rimescolando i rendimenti mensili del passato, dopo i costi: sono scenari, non promesse. Il periodo non contiene crisi come il 2008, quindi lo scenario cattivo potrebbe essere peggiore.</p></div>
+    <div class="panel" id="sim">
+      <div class="form">
+        <label>Portafoglio<select id="sim-strategy"></select></label>
+        <label>Capitale iniziale (€)<input id="sim-initial" type="number" inputmode="numeric" min="0" step="500" value="10000"></label>
+        <label>Versamento mensile (€)<input id="sim-monthly" type="number" inputmode="numeric" min="0" step="50" value="300"></label>
+        <label>Anni<input id="sim-years" type="number" inputmode="numeric" min="1" max="40" step="1" value="10"></label>
+      </div>
+      <div class="sim-figs" id="sim-tiles"></div>
+      <div class="legend" style="margin-top:12px"><span><i style="background:var(--p-core)"></i>Scenario centrale</span><span><i style="background:var(--p-core);opacity:.25"></i>Forchetta 10–90%</span><span><i style="background:var(--muted)"></i>Totale versato</span></div>
+      <div class="chart" id="sim-chart"></div>
+    </div>
+  </section>
+
+  <!-- NOTIZIE -->
+  <section class="view" id="v-notizie" aria-label="Notizie">
+    <div class="status"><h1>Notizie</h1><p id="news-hint">Solo da leggere: il sistema non le usa per decidere.</p></div>
+    <div class="news-tools" id="news">
+      <div class="seg" role="tablist">
+        <button type="button" class="tab active" data-feed="portfolio" role="tab">I tuoi ETF</button>
+        <button type="button" class="tab" data-feed="market" role="tab">Mercati</button>
+      </div>
+      <input type="search" id="news-q" placeholder="Cerca: Fed, inflazione, SPY…" aria-label="Cerca nelle notizie">
+    </div>
+    <div id="news-list"></div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Sezioni">
+  <ul>
+    <li><button type="button" data-view="oggi" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Oggi</button></li>
+    <li><button type="button" data-view="principale">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M14 3.3A9 9 0 0 1 20.7 10H14z"/></svg>Principale</button></li>
+    <li><button type="button" data-view="futuro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-6 4 4 8-9"/><path d="M15 8h6v6"/></svg>Futuro</button></li>
+    <li><button type="button" data-view="notizie">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>Notizie</button></li>
+  </ul>
+</nav>
+<div class="tooltip" id="tip" role="status"></div>
 <script>
 "use strict";
 const $ = (sel) => document.querySelector(sel);
-const NF = (d) => new Intl.NumberFormat("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
+const NF = (d) => { try { return new Intl.NumberFormat("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" }); } catch (e) { return new Intl.NumberFormat("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d }); } };
 const money = (v) => v == null ? "—" : NF(2).format(v);
+const euro = (v) => v == null ? "—" : NF(0).format(v) + " €";
 const pct = (v, d = 1) => v == null ? "—" : NF(d).format(Math.abs(v) < 1e-12 ? 0 : v * 100) + "%";
+const signed = (v, d = 1) => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + NF(d).format(Math.abs(v) * 100) + "%";
 const num = (v, d = 2) => v == null ? "—" : NF(d).format(v);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const date = (s) => { if (!s) return "—"; const d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleDateString("it-IT", { day: "2-digit", month: "short", year: "numeric" }); };
-const datetime = (s) => { if (!s) return "—"; const d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleString("it-IT", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); };
+const date = (s) => { if (!s) return "—"; const d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" }); };
+const shortDate = (s) => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("it-IT", { day: "numeric", month: "short" }); };
+const datetime = (s) => { if (!s) return "—"; const d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+const time = (s) => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); };
 const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cls = (v) => v == null || Math.abs(v) < 5e-5 ? "" : v > 0 ? "pos" : "neg";
+
+// I portafogli in prova, con il nome che usiamo tra noi.
+const PORTFOLIOS = {
+  core_bilanciato_v1: { name: "Principale", what: "60% azioni, 30% obbligazioni, 10% reali", color: "--p-core", view: "principale" },
+  permanente_v1: { name: "Permanente", what: "Azioni, titoli di Stato e oro in parti uguali", color: "--p-perm" },
+  crescita_v1: { name: "Crescita", what: "80% azioni, protezioni larghe", color: "--p-growth" },
+  bitcoin_trend_v1: { name: "Bitcoin", what: "Dentro quando sale, fuori quando scende", color: "--p-btc" },
+};
+const portfolio = (key) => PORTFOLIOS[key] || { name: key, what: "", color: "--muted" };
+
+// ---------- sezioni (barra in basso) ----------
+function show(view, push = true) {
+  if (!document.getElementById("v-" + view)) view = "oggi";
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "v-" + view));
+  document.querySelectorAll(".tabbar button").forEach((b) => {
+    if (b.dataset.view === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  if (push) history.replaceState(null, "", view === "oggi" ? location.pathname : "#" + view);
+  window.scrollTo(0, 0);
+  hideTip();
+  if (window.__data) drawCharts(window.__data);
+}
+document.querySelectorAll(".tabbar button").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
 
 // ---------- tema ----------
 (() => {
@@ -215,7 +375,8 @@ const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValu
     const next = dark ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("pa-theme", next); } catch (e) {}
-    if (window.__data) render(window.__data);
+    if (window.__data) drawCharts(window.__data);
+    if (simState.ready) runSimulation();
   });
 })();
 
@@ -230,7 +391,6 @@ function showTip(html, x, y) {
 }
 function hideTip() { tip.style.display = "none"; }
 
-// ---------- grafico a linea (una serie, crosshair) ----------
 function niceTicks(min, max, count) {
   const span = max - min || Math.abs(max) || 1;
   const step0 = span / count, mag = Math.pow(10, Math.floor(Math.log10(step0)));
@@ -240,9 +400,68 @@ function niceTicks(min, max, count) {
   return ticks;
 }
 
+// ---------- la gara: rendimento di ogni portafoglio dal suo avvio ----------
+function raceChart(el, series) {
+  // series: [{key, name, color, points: [{x: Date, y: rendimento}]}]
+  const W = Math.max(300, Math.round(el.clientWidth) || 680), H = W < 520 ? 230 : 260, m = { t: 14, r: 104, b: 26, l: 46 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const all = series.flatMap((s) => s.points);
+  if (!all.length) { el.innerHTML = `<div class="empty">La gara parte dopo la prima sera di lavoro.</div>`; return; }
+  const ys = all.map((p) => p.y).concat([0]);
+  let yMin = Math.min(...ys), yMax = Math.max(...ys);
+  const pad = Math.max((yMax - yMin) * 0.12, 0.005); yMin -= pad; yMax += pad;
+  const ticks = niceTicks(yMin, yMax, 4).filter((t) => t >= yMin && t <= yMax);
+  const xs = all.map((p) => +p.x), xMin = Math.min(...xs), xMax = Math.max(Math.max(...xs), xMin + 86400000);
+  const X = (v) => m.l + ((+v - xMin) / (xMax - xMin)) * iw;
+  const Y = (v) => m.t + (1 - (v - yMin) / (yMax - yMin)) * ih;
+
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rendimento dei portafogli dall'avvio">`;
+  for (const t of ticks) {
+    s += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(t)}" y2="${Y(t)}" stroke="${cssVar("--line")}" ${Math.abs(t) < 1e-12 ? 'stroke-width="1.5"' : 'stroke-width="1"'}/>`;
+    s += `<text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${esc(signed(t, 0))}</text>`;
+  }
+  s += `<text x="${m.l}" y="${H - 6}">${esc(shortDate(xMin))}</text><text x="${m.l + iw}" y="${H - 6}" text-anchor="end">${esc(shortDate(xMax))}</text>`;
+  // etichette a destra, distanziate per non sovrapporsi
+  const ends = series.filter((r) => r.points.length).map((r) => ({ r, y: Y(r.points[r.points.length - 1].y) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 30) ends[i].y = ends[i - 1].y + 30;
+  for (const r of series) {
+    if (!r.points.length) continue;
+    const c = cssVar(r.color);
+    if (r.points.length > 1) {
+      const d = r.points.map((p, i) => `${i ? "L" : "M"}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join("");
+      s += `<path class="line" d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" pathLength="1" style="--len:1"/>`;
+    }
+    const last = r.points[r.points.length - 1];
+    s += `<circle cx="${X(last.x)}" cy="${Y(last.y)}" r="4.5" fill="${c}" stroke="${cssVar("--panel")}" stroke-width="2"/>`;
+  }
+  for (const e of ends) {
+    const last = e.r.points[e.r.points.length - 1];
+    s += `<text x="${m.l + iw + 12}" y="${e.y - 1}" style="fill:${cssVar("--text")};font-weight:700;font-size:12.5px">${esc(e.r.name)}</text>`;
+    s += `<text x="${m.l + iw + 12}" y="${e.y + 13}" style="fill:${cssVar(Math.abs(last.y) < 5e-5 ? "--muted" : last.y > 0 ? "--up" : "--down")};font-size:12px">${esc(signed(last.y, 1))}</text>`;
+  }
+  s += `<line class="cross" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="${cssVar("--muted")}" visibility="hidden"/>`;
+  s += `<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
+  el.innerHTML = s;
+
+  const svg = el.querySelector("svg"), cross = svg.querySelector(".cross");
+  svg.addEventListener("pointermove", (ev) => {
+    const box = svg.getBoundingClientRect();
+    const px = ((ev.clientX - box.left) / box.width) * W;
+    if (px < m.l || px > m.l + iw) return;
+    const t = xMin + ((px - m.l) / iw) * (xMax - xMin);
+    cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
+    const rows = series.map((r) => {
+      const seen = r.points.filter((p) => +p.x <= t);
+      return seen.length ? `<span style="color:${cssVar(r.color)}">●</span> ${esc(r.name)} <strong class="${cls(seen[seen.length - 1].y)}">${esc(signed(seen[seen.length - 1].y, 2))}</strong>` : null;
+    }).filter(Boolean);
+    showTip(`<strong>${esc(shortDate(t))}</strong><br>${rows.join("<br>") || "nessun dato"}`, ev.pageX, ev.pageY);
+  });
+  svg.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
+}
+
+// ---------- grafico a linea (una serie, crosshair) ----------
 function lineChart(el, points, opts) {
-  // points: [{x: Date, y: number, label: string}]
-  const W = 640, H = opts.height || 220, m = { t: 12, r: opts.right || 16, b: 26, l: 56 };
+  const W = Math.max(300, Math.round(el.clientWidth) || 640), H = opts.height || (W < 520 ? 200 : 220), m = { t: 12, r: opts.right || 16, b: 26, l: 56 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const ys = points.map((p) => p.y).concat(opts.refs ? opts.refs.map((r) => r.y) : []);
   let yMin = Math.min(...ys), yMax = Math.max(...ys);
@@ -254,30 +473,30 @@ function lineChart(el, points, opts) {
   const xMin = Math.min(...xs), xMax = Math.max(...xs) === xMin ? xMin + 1 : Math.max(...xs);
   const X = (v) => m.l + ((+v - xMin) / (xMax - xMin)) * iw;
   const Y = (v) => m.t + (1 - (v - yMin) / (yMax - yMin)) * ih;
+  const color = cssVar(opts.color || "--p-core");
 
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria)}">`;
   for (const t of ticks) {
-    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${cssVar("--grid")}" stroke-width="1"/>`;
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${cssVar("--line")}" stroke-width="1"/>`;
     s += `<text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${esc(opts.fmtY(t))}</text>`;
   }
   const first = points[0], last = points[points.length - 1];
-  s += `<text x="${m.l}" y="${H - 6}">${esc(date(first.x))}</text>`;
-  if (points.length > 1) s += `<text x="${W - m.r}" y="${H - 6}" text-anchor="end">${esc(date(last.x))}</text>`;
+  s += `<text x="${m.l}" y="${H - 6}">${esc(shortDate(first.x))}</text>`;
+  if (points.length > 1) s += `<text x="${W - m.r}" y="${H - 6}" text-anchor="end">${esc(shortDate(last.x))}</text>`;
   for (const r of opts.refs || []) {
     s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="${cssVar(r.color)}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-    s += `<text x="${W - m.r + 6}" y="${Y(r.y) + 4}" style="fill:${cssVar("--text-secondary")}">${esc(r.label)}</text>`;
+    s += `<text x="${W - m.r + 6}" y="${Y(r.y) + 4}" style="fill:${cssVar("--text-2")}">${esc(r.label)}</text>`;
   }
   const path = points.map((p, i) => `${i ? "L" : "M"}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join("");
-  s += `<path d="${path}" fill="none" stroke="${cssVar("--series-1")}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-  s += `<circle cx="${X(last.x)}" cy="${Y(last.y)}" r="4" fill="${cssVar("--series-1")}" stroke="${cssVar("--surface-1")}" stroke-width="2"/>`;
-  s += `<line class="cross" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="${cssVar("--text-muted")}" stroke-width="1" visibility="hidden"/>`;
-  s += `<circle class="hover" r="5" fill="${cssVar("--series-1")}" stroke="${cssVar("--surface-1")}" stroke-width="2" visibility="hidden"/>`;
-  s += `<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
-  s += `</svg>`;
+  s += `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<circle cx="${X(last.x)}" cy="${Y(last.y)}" r="4" fill="${color}" stroke="${cssVar("--panel")}" stroke-width="2"/>`;
+  s += `<line class="cross" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="${cssVar("--muted")}" stroke-width="1" visibility="hidden"/>`;
+  s += `<circle class="hover" r="5" fill="${color}" stroke="${cssVar("--panel")}" stroke-width="2" visibility="hidden"/>`;
+  s += `<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
   el.innerHTML = s;
 
   const svg = el.querySelector("svg"), cross = svg.querySelector(".cross"), dot = svg.querySelector(".hover");
-  const move = (ev) => {
+  svg.addEventListener("pointermove", (ev) => {
     const box = svg.getBoundingClientRect();
     const px = ((ev.clientX - box.left) / box.width) * W;
     let best = 0;
@@ -286,25 +505,24 @@ function lineChart(el, points, opts) {
     cross.setAttribute("x1", X(p.x)); cross.setAttribute("x2", X(p.x)); cross.setAttribute("visibility", "visible");
     dot.setAttribute("cx", X(p.x)); dot.setAttribute("cy", Y(p.y)); dot.setAttribute("visibility", "visible");
     showTip(p.label, ev.pageX, ev.pageY);
-  };
-  svg.addEventListener("pointermove", move);
+  });
   svg.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); });
 }
 
 // ---------- barre orizzontali: target vs attuale ----------
 function allocationChart(el, rows, max) {
-  const rowH = 30, W = 640, m = { l: 56, r: 64, t: 4 }, iw = W - m.l - m.r, H = m.t + rows.length * rowH + 4;
+  const rowH = 30, W = Math.max(300, Math.round(el.clientWidth) || 640), m = { l: 48, r: 56, t: 4 }, iw = W - m.l - m.r, H = m.t + rows.length * rowH + 4;
   const bw = 9, X = (v) => (v / max) * iw;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pesi target e attuali per ETF">`;
   rows.forEach((r, i) => {
     const y = m.t + i * rowH;
-    s += `<text x="${m.l - 10}" y="${y + 17}" text-anchor="end" style="fill:${cssVar("--text-secondary")}">${esc(r.symbol)}</text>`;
+    s += `<text x="${m.l - 10}" y="${y + 17}" text-anchor="end" style="fill:${cssVar("--text-2")}">${esc(r.symbol)}</text>`;
     const bar = (v, dy, color) => v > 0
       ? `<path d="M${m.l},${y + dy} h${Math.max(X(v) - 4, 0)} a4,4 0 0 1 4,4 v${bw - 8} a4,4 0 0 1 -4,4 h${-Math.max(X(v) - 4, 0)} z" fill="${cssVar(color)}"/>`
       : "";
-    s += bar(r.target, 5, "--series-1");
-    s += bar(r.current, 5 + bw + 2, "--series-2");
-    s += `<text x="${W - 4}" y="${y + 17}" text-anchor="end" style="fill:${cssVar("--text-primary")}">${esc(pct(r.target))}</text>`;
+    s += bar(r.target, 5, "--p-core");
+    s += bar(r.current, 5 + bw + 2, "--muted");
+    s += `<text x="${W - 4}" y="${y + 17}" text-anchor="end" style="fill:${cssVar("--text")}">${esc(pct(r.target))}</text>`;
     s += `<rect class="hit" data-i="${i}" x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>`;
   });
   s += `</svg>`;
@@ -312,192 +530,222 @@ function allocationChart(el, rows, max) {
   el.querySelectorAll(".hit").forEach((h) => {
     h.addEventListener("pointermove", (ev) => {
       const r = rows[+h.dataset.i];
-      showTip(`<strong>${esc(r.symbol)}</strong> · ${esc(r.group || "")}<br>Target ${pct(r.target)}<br><span class="muted">Attuale ${r.current == null ? "—" : pct(r.current)}</span>`, ev.pageX, ev.pageY);
+      showTip(`<strong>${esc(r.symbol)}</strong> ${esc(r.group || "")}<br>Obiettivo ${pct(r.target)}<br><span class="muted">Oggi sul conto ${r.current == null ? "—" : pct(r.current)}</span>`, ev.pageX, ev.pageY);
     });
     h.addEventListener("pointerleave", hideTip);
   });
 }
 
-// ---------- sezioni ----------
+// ---------- testi ----------
 const STATUS_TEXT = {
-  EXECUTED: "Ordini eseguiti", SUBMITTED: "Ordini in coda per l'apertura", DRY_RUN: "Prova (nessun ordine)",
-  WITHIN_BANDS: "In banda, nessun ordine", NOTHING_TO_DO: "Niente da fare", PENDING_ORDERS: "Ordini ancora aperti",
-  HALTED: "Fermo dopo lo stop", REJECTED_BY_RISK: "Bloccato dal Risk Engine", PARTIAL: "Esecuzione parziale", MARKET_OPEN: "Borsa aperta, ordini rimandati",
+  EXECUTED: "Ordini eseguiti", SUBMITTED: "Ordini in coda per l'apertura", DRY_RUN: "Prova senza ordini",
+  WITHIN_BANDS: "Dentro le soglie, nessun ordine", NOTHING_TO_DO: "Niente da fare", PENDING_ORDERS: "Ordini ancora aperti",
+  HALTED: "Fermo dopo lo stop", REJECTED_BY_RISK: "Bloccato dai controlli di rischio", PARTIAL: "Eseguito in parte", MARKET_OPEN: "Borsa aperta, ordini rimandati",
 };
-
 const SCENARIO_TEXT = {
   strategy: "V1", passive_100: "Passivo al 100%", passive_static_same_exposure: "Passivo alla stessa esposizione di V1",
   passive_vol_target_10: "Passivo, vol target 10%", passive_vol_target_6: "Passivo, vol target 6%",
   half_passive_half_strategy: "Metà passivo, metà V1",
 };
+const SEVERITY = {
+  critical: { color: "--critical", label: "Da fare subito" },
+  warning: { color: "--warning", label: "Da guardare" },
+  info: { color: "--muted", label: "Da sapere" },
+};
 
 function riskPill(p, ips) {
-  if (!p.available) return `<span class="pill"><span class="dot" style="background:var(--text-muted)"></span>Non avviato</span>`;
+  if (!p.available) return `<span class="pill"><span class="dot" style="background:var(--muted)"></span>Non avviato</span>`;
   const dd = p.last.drawdown ?? 0, L = ips.limits;
-  if (p.state.halted || p.last.halted) return `<span class="pill"><span class="dot" style="background:var(--critical)"></span>⛔ Fermo (stop)</span>`;
-  if (dd <= L.reduce_only_drawdown) return `<span class="pill"><span class="dot" style="background:var(--serious)"></span>▼ Solo riduzioni</span>`;
-  if (dd <= L.reduce_only_drawdown / 2) return `<span class="pill"><span class="dot" style="background:var(--warning)"></span>⚠ Attenzione</span>`;
-  return `<span class="pill"><span class="dot" style="background:var(--good)"></span>✓ Normale</span>`;
+  if (p.state.halted || p.last.halted) return `<span class="pill"><span class="dot" style="background:var(--critical)"></span>Fermo</span>`;
+  if (dd <= L.reduce_only_drawdown) return `<span class="pill"><span class="dot" style="background:var(--serious)"></span>Solo riduzioni</span>`;
+  if (dd <= L.reduce_only_drawdown / 2) return `<span class="pill"><span class="dot" style="background:var(--warning)"></span>Attenzione</span>`;
+  return `<span class="pill"><span class="dot" style="background:var(--good)"></span>Normale</span>`;
 }
 
 function emptyPaper() {
-  return `<div class="empty">Il paper trading non è ancora partito: nessuna riga in <code>reports/paper/paper_log.csv</code>.<br>
-  Prova senza ordini: <code>scripts/daily_paper.sh --dry-run</code> · poi in automatico: <code>scripts/daily_paper.sh</code></div>`;
+  return `<div class="empty">Il paper trading non è ancora partito: comparirà dopo la prima sera di lavoro.</div>`;
 }
 
-function render(d) {
-  window.__data = d;
-  const app = $("#app");
-  if (d.error) { app.innerHTML = `<div class="card err">Errore nel leggere i dati: ${esc(d.error)}</div>`; return; }
-  const p = d.paper, ips = d.ips, L = ips.limits, last = p.last;
-  $("#subtitle").textContent = `${ips.name} · budget ${money(ips.budget)}`;
-  $("#updated").textContent = "Aggiornato " + datetime(d.generated_at);
+// ---------- OGGI ----------
+function renderToday(d) {
+  const p = d.paper, mon = d.monitor || { alerts: [] }, eng = d.engine || {};
+  const alerts = mon.alerts.filter((a) => a.code !== "HALTED" || !p.state.halted);
+  const serious = alerts.filter((a) => a.severity !== "info");
+  const title = p.state.halted ? "Sistema fermo."
+    : serious.length === 0 ? "Tutto regolare."
+    : serious.length === 1 ? "Una cosa da guardare." : `${serious.length} cose da guardare.`;
+  const engine = eng.available
+    ? `Lavoro serale del ${date(eng.session)} ${eng.ok ? '<span class="ok">riuscito</span>' : '<span class="err">con problemi</span>'} alle ${time(eng.at)}.`
+    : "Il lavoro serale non è ancora partito.";
+  $("#status").innerHTML = `<h1>${esc(title)}</h1><p>${engine} Aggiornato alle ${time(d.generated_at)}.</p>`;
 
-  let h = "";
+  let a = "";
   if (p.state.halted) {
-    h += `<div class="banner"><strong>⛔ Sistema fermo.</strong> ${esc(p.state.halt_reason || "Stop di drawdown.")}
-      Per ripartire, dopo averci pensato: <code>project-alpha paper-resume --config configs/paper_core_v1.toml</code></div>`;
+    a += `<div class="banner"><strong>Il principale è fermo.</strong> ${esc(p.state.halt_reason || "Stop di drawdown.")} Per ripartire, dopo averci pensato: <code>project-alpha paper-resume --config configs/paper_core_v1.toml</code></div>`;
   }
+  if (alerts.length) {
+    a += `<ul class="alerts">${alerts.map((x) => {
+      const s = SEVERITY[x.severity] || SEVERITY.info;
+      return `<li class="alert"><span class="dot" style="background:var(${s.color})"></span><div><strong>${s.label}</strong>${esc(x.message)}</div></li>`;
+    }).join("")}</ul>`;
+  }
+  $("#alerts").innerHTML = a;
 
-  // avvisi dell'assistente di monitoraggio (sola lettura)
-  const mon = d.monitor || { alerts: [] };
-  const ICON = { critical: "⛔", warning: "⚠", info: "ℹ" };
-  const COLOR = { critical: "--critical", warning: "--warning", info: "--text-muted" };
-  const LABEL = { critical: "Intervenire", warning: "Da guardare", info: "Da sapere" };
-  const visible = mon.alerts.filter((a) => a.code !== "HALTED" || !p.state.halted);
-  h += `<section class="card" aria-label="Avvisi"><h2>Avvisi</h2>
-    <p class="hint">${d.engine && d.engine.available ? `Motore: ultimo lavoro serale sulla seduta del ${date(d.engine.session)} ${d.engine.ok ? "✓" : "⚠ con problemi"} (${datetime(d.engine.at)}). ` : ""}Controlli automatici di ogni sera, in sola lettura.${mon.tracking ? ` Conto ${pct(mon.tracking.actual, 2)} contro modello ${pct(mon.tracking.expected, 2)} negli ultimi ${mon.tracking.intervals} intervalli.` : ""}</p>
-    ${visible.length ? `<ul class="alerts">${visible.map((a) => `<li><span class="pill"><span class="dot" style="background:var(${COLOR[a.severity]})"></span>${ICON[a.severity]} ${LABEL[a.severity]}</span> ${esc(a.message)}</li>`).join("")}</ul>`
-      : `<p style="margin:0">✓ Nessun avviso: tutto regolare.</p>`}</section>`;
+  const strats = (d.strategies || []).slice().sort((x, y) => Object.keys(PORTFOLIOS).indexOf(x.name) - Object.keys(PORTFOLIOS).indexOf(y.name));
+  $("#lanes").innerHTML = strats.map((r) => {
+    const info = portfolio(r.name);
+    const link = info.view ? ` class="lane link" data-go="${info.view}" tabindex="0" role="link"` : ` class="lane"`;
+    const fig = r.started
+      ? `<div class="eq">${euro(r.equity)}</div><div class="ret ${cls(r.return)}">${esc(signed(r.return, 2))}</div>`
+      : `<div class="ret" style="color:var(--muted)">parte stasera</div>`;
+    const cash = r.started && r.exposure != null && r.exposure < 0.02 ? `<span class="badge">In liquidità</span>` : "";
+    return `<li${link}><span class="bar" style="background:var(${info.color})"></span>
+      <div><div class="name">${esc(info.name)}</div><div class="what">${esc(info.what)}</div>${cash}</div>
+      <div class="fig">${fig}</div></li>`;
+  }).join("") || `<li class="lane"><span></span><div class="what">Nessun portafoglio configurato.</div><span></span></li>`;
+  document.querySelectorAll("#lanes [data-go]").forEach((li) => {
+    li.addEventListener("click", () => show(li.dataset.go));
+    li.addEventListener("keydown", (e) => { if (e.key === "Enter") show(li.dataset.go); });
+  });
+}
 
-  // tiles
+// ---------- PRINCIPALE ----------
+function renderCore(d) {
+  const p = d.paper, ips = d.ips, L = ips.limits, last = p.last;
   const peak = last ? last.peak_equity : null;
-  h += `<section class="tiles" aria-label="Riepilogo">
-    <div class="tile"><div class="label">Capitale gestito</div><div class="value">${last ? money(last.equity) : "—"}</div>
-      <div class="foot">${last && last.daily_return != null ? `<span class="${last.daily_return >= 0 ? "pos" : "neg"}">${last.daily_return >= 0 ? "▲" : "▼"} ${pct(last.daily_return, 2)}</span> dall'ultima esecuzione` : "&nbsp;"}</div></div>
-    <div class="tile"><div class="label">Distanza dal massimo</div><div class="value">${last ? pct(last.drawdown) : "—"}</div>
-      <div class="foot">massimo ${money(peak)} · stop a ${pct(L.stop_drawdown, 0)}</div></div>
-    <div class="tile"><div class="label">Investito</div><div class="value">${last ? pct(last.current_exposure, 0) : "—"}</div>
-      <div class="foot">target ${last ? pct(last.target_exposure, 0) : "—"} · vol target ${pct(ips.vol_target, 0)}</div></div>
-    <div class="tile"><div class="label">Rischio</div><div class="value" style="font-size:16px;margin-top:8px">${riskPill(p, ips)}</div>
+  let h = `<div class="stats">
+    <div class="stat"><div class="label">Capitale</div><div class="value">${last ? euro(last.equity) : "—"}</div>
+      <div class="foot">${last && last.daily_return != null ? `<span class="${cls(last.daily_return)}">${esc(signed(last.daily_return, 2))}</span> dall'ultima sera` : "&nbsp;"}</div></div>
+    <div class="stat"><div class="label">Dal massimo</div><div class="value">${last ? pct(last.drawdown) : "—"}</div>
+      <div class="foot">massimo ${euro(peak)}, stop a ${pct(L.stop_drawdown, 0)}</div></div>
+    <div class="stat"><div class="label">Investito</div><div class="value">${last ? pct(last.current_exposure, 0) : "—"}</div>
+      <div class="foot">obiettivo ${last ? pct(last.target_exposure, 0) : "—"}</div></div>
+    <div class="stat"><div class="label">Rischio</div><div class="value" style="font-size:16px;margin-top:6px">${riskPill(p, ips)}</div>
       <div class="foot">${last ? esc(STATUS_TEXT[last.status] || last.status) : "&nbsp;"}</div></div>
-    <div class="tile"><div class="label">Ultima esecuzione</div><div class="value" style="font-size:17px;margin-top:6px">${last ? datetime(last.run_timestamp_utc) : "—"}</div>
-      <div class="foot">${p.available ? `${p.submitted_runs} con ordini · ${p.runs} totali` : "nessuna"}</div></div>
-  </section>`;
-
-  // grafici
-  h += `<section class="grid2">
-    <div class="card"><h2>Capitale gestito</h2><p class="hint">Budget più guadagni e perdite del sistema, a ogni esecuzione serale.</p><div class="chart" id="c-equity"></div></div>
-    <div class="card"><h2>Distanza dal massimo</h2><p class="hint">Linee: solo riduzioni ${pct(L.reduce_only_drawdown, 0)}, stop ${pct(L.stop_drawdown, 0)}, limite IPS ${pct(L.ips_max_drawdown, 0)}.</p><div class="chart" id="c-dd"></div></div>
-  </section>`;
-
-  // allocazione + ordini
-  h += `<section class="grid2">
-    <div class="card"><h2>Allocazione</h2><p class="hint">Target di oggi (core × vol target) e pesi attuali sul conto.</p>
-      <div class="legend"><span><i style="background:var(--series-1)"></i>Target</span><span><i style="background:var(--series-2)"></i>Attuale</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>Capitale nel tempo</h3><p class="hint">Budget più guadagni e perdite, a ogni sera di lavoro.</p><div class="chart" id="c-equity"></div></div>
+    <div class="panel"><h3>Distanza dal massimo</h3><p class="hint">Sotto ${pct(L.reduce_only_drawdown, 0)} può solo ridurre, a ${pct(L.stop_drawdown, 0)} vende tutto e si ferma.</p><div class="chart" id="c-dd"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>Come sono divisi i soldi</h3><p class="hint">Obiettivo di oggi e pesi attuali sul conto.</p>
+      <div class="legend"><span><i style="background:var(--p-core)"></i>Obiettivo</span><span><i style="background:var(--muted)"></i>Sul conto</span></div>
       <div class="chart" id="c-alloc"></div></div>
-    <div class="card"><h2>Ordini dell'ultima esecuzione</h2><p class="hint">Inviati la sera, eseguiti all'apertura successiva.</p><div id="orders"></div></div>
-  </section>`;
+    <div class="panel"><h3>Ordini dell'ultima sera</h3><p class="hint">Decisi la sera, eseguiti all'apertura della borsa.</p><div id="orders"></div></div>
+  </div>
+  <details class="more"><summary>Ricerca e segnali</summary>
+    <div class="panel"><h3>Ricerca</h3><p class="hint">Ultima prova per configurazione, dal registro delle prove.</p><div id="research"></div></div>
+    <div class="panel"><h3>Registro dei segnali V1</h3><p class="hint">Solo registrazione, nessun ordine.</p><div id="signals"></div></div>
+  </details>`;
+  $("#core").innerHTML = h;
 
-  // strategie in prova
-  const strats = d.strategies || [];
-  if (strats.length > 1) {
-    h += `<section class="card"><h2>Strategie in paper trading</h2><p class="hint">Stesso budget virtuale (10.000), stesse regole di rischio; il confronto vale solo da qui in avanti.</p>
-      <div class="table-wrap"><table><thead><tr><th>Strategia</th><th class="num">Capitale</th><th class="num">Dall'avvio</th><th class="num">Dal massimo</th><th class="num">Investito</th><th>Conto</th></tr></thead><tbody>${
-      strats.map((r) => r.started
-        ? `<tr><td>${esc(r.name)}<br><span class="hint">dal ${date(r.since)} · ${r.runs} esecuzioni</span></td><td class="num">${money(r.equity)}</td><td class="num ${r.return >= 0 ? "pos" : "neg"}">${r.return >= 0 ? "+" : ""}${pct(r.return, 2)}</td><td class="num">${pct(r.drawdown)}</td><td class="num">${pct(r.exposure, 0)}</td><td>${r.broker === "ledger" ? "interno" : "Alpaca"}</td></tr>`
-        : `<tr><td>${esc(r.name)}</td><td colspan="5" class="hint">non ancora avviata</td></tr>`).join("")
-    }</tbody></table></div></section>`;
-  }
-
-  // segnali + ricerca
-  h += `<section class="grid2">
-    <div class="card"><h2>Registro forward dei segnali (V1)</h2><p class="hint">Solo registrazione, nessun ordine.</p><div id="signals"></div></div>
-    <div class="card"><h2>Ricerca</h2><p class="hint">Ultimo run per configurazione, dal registro delle prove.</p><div id="research"></div></div>
-  </section>`;
-
-  app.innerHTML = h;
-
-  // equity / drawdown
-  // Con esecuzioni reali sul conto paper si mostrano solo quelle (le prove possono
-  // precedere il reset del conto e falserebbero la curva).
-  const all = (p.history || []).filter((r) => r.equity != null);
-  const real = all.filter((r) => r.mode === "SUBMIT");
-  const hist = (real.length ? real : all).map((r) => ({ ...r, x: new Date(r.run) }));
-  if (hist.length) {
-    lineChart($("#c-equity"), hist.map((r) => ({ x: r.x, y: r.equity,
-      label: `<strong>${money(r.equity)}</strong><br><span class="muted">${datetime(r.run)} · ${esc(STATUS_TEXT[r.status] || r.status)}</span>` })),
-      { aria: "Capitale gestito nel tempo", fmtY: (v) => NF(0).format(v) });
-    const refs = [
-      { y: L.reduce_only_drawdown, label: pct(L.reduce_only_drawdown, 0), color: "--warning" },
-      { y: L.stop_drawdown, label: pct(L.stop_drawdown, 0), color: "--serious" },
-    ];
-    if (L.ips_max_drawdown != null) refs.push({ y: L.ips_max_drawdown, label: pct(L.ips_max_drawdown, 0), color: "--critical" });
-    lineChart($("#c-dd"), hist.map((r) => ({ x: r.x, y: r.drawdown ?? 0,
-      label: `<strong>${pct(r.drawdown)}</strong> dal massimo<br><span class="muted">${datetime(r.run)}</span>` })),
-      { aria: "Distanza dal massimo nel tempo", fmtY: (v) => pct(v, 0), refs, yMax: 0, right: 44 });
-  } else {
-    $("#c-equity").innerHTML = emptyPaper();
-    $("#c-dd").innerHTML = `<div class="empty">Comparirà dopo la prima esecuzione.</div>`;
-  }
-
-  // allocazione
   const tw = (last && last.target_weights) || null, cw = (last && last.current_weights) || {};
-  const symbols = Object.keys(ips.weights);
-  const rows = symbols.map((s) => ({ symbol: s, group: ips.groups[s],
+  const rows = Object.keys(ips.weights).map((s) => ({ symbol: s, group: ips.groups[s],
     target: tw ? (tw[s] || 0) : ips.weights[s], current: last ? (cw[s] || 0) : null }));
-  const maxW = Math.max(0.05, ...rows.map((r) => Math.max(r.target, r.current || 0)));
-  allocationChart($("#c-alloc"), rows, maxW * 1.05);
-  if (p.state.halted) $("#c-alloc").insertAdjacentHTML("beforeend", `<p class="hint" style="margin-top:8px">Sistema fermo: target tutto in cash.</p>`);
-  if (!tw) $("#c-alloc").insertAdjacentHTML("beforeend", `<p class="hint" style="margin-top:8px">Prima dell'avvio: pesi del core al 100%, senza vol target.</p>`);
+  window.__alloc = rows;
 
-  // ordini
   const orders = (last && last.orders) || [];
   $("#orders").innerHTML = !p.available ? emptyPaper() : !orders.length
-    ? `<div class="empty">Nessun ordine: ${esc(STATUS_TEXT[last.status] || last.status)}.${last.note ? " " + esc(last.note) : ""}${last.risk_violations ? `<br>Risk Engine: ${esc(last.risk_violations)}` : ""}</div>`
-    : `<div class="table-wrap"><table><thead><tr><th>ETF</th><th>Lato</th><th class="num">Quantità</th><th class="num">Prezzo rif.</th><th class="num">Controvalore</th><th>Esito</th></tr></thead><tbody>${
+    ? `<div class="empty">${last.status === "WITHIN_BANDS" ? "Nessun ordine: i pesi sono ancora dentro le soglie." : "Nessun ordine. " + esc(STATUS_TEXT[last.status] || last.status) + "."}${last.risk_violations ? `<br>Controlli di rischio: ${esc(last.risk_violations)}` : ""}</div>`
+    : `<div class="table-wrap"><table><thead><tr><th>ETF</th><th>Lato</th><th class="num">Quantità</th><th class="num">Controvalore</th><th>Esito</th></tr></thead><tbody>${
       orders.map((o) => `<tr><td>${esc(o.symbol)}</td><td>${o.side === "BUY" ? "Acquisto" : "Vendita"}</td><td class="num">${num(o.quantity, 4)}</td>
-        <td class="num">${money(o.reference_price)}</td><td class="num">${money(o.quantity * o.reference_price)}</td>
+        <td class="num">${money(o.quantity * o.reference_price)}</td>
         <td>${esc(o.status == null ? "prova" : o.status === "FILLED" ? "eseguito" : o.status === "SUBMITTED" ? "in coda" : "rifiutato" + (o.reason ? ": " + o.reason : ""))}</td></tr>`).join("")
     }</tbody></table></div>`;
 
-  // segnali
   const sg = d.signals;
   $("#signals").innerHTML = !sg.available
-    ? `<div class="empty">Ancora nessun segnale registrato (<code>scripts/daily_signals.sh</code>).</div>`
-    : `<p class="hint">${sg.days} giorni registrati · ultimo ${date(sg.last_date)} · ${sg.long_count} titoli long</p>
+    ? `<div class="empty">Ancora nessun segnale registrato.</div>`
+    : `<p class="hint">${sg.days} giorni registrati, ultimo ${date(sg.last_date)}, ${sg.long_count} titoli comprati</p>
       <div class="table-wrap"><table><thead><tr><th>Titolo</th><th class="num">Chiusura</th><th>Posizione</th><th class="num">Peso</th></tr></thead><tbody>${
-      sg.rows.map((r) => `<tr><td>${esc(r.symbol)}</td><td class="num">${money(r.close)}</td><td>${r.target_position > 0 ? "Long" : "Flat"}</td><td class="num">${pct(r.target_weight)}</td></tr>`).join("")
+      sg.rows.map((r) => `<tr><td>${esc(r.symbol)}</td><td class="num">${money(r.close)}</td><td>${r.target_position > 0 ? "Comprato" : "Fuori"}</td><td class="num">${pct(r.target_weight)}</td></tr>`).join("")
     }</tbody></table></div>`;
 
-  // ricerca
   const rs = d.research;
-  $("#research").innerHTML = !rs.available ? `<div class="empty">Nessun run nel registro delle prove.</div>`
-    : `<p class="hint">${rs.trials} prove registrate</p><div class="table-wrap"><table><thead><tr><th>Configurazione</th><th class="num">CAGR</th><th class="num">Sharpe</th><th class="num">Max DD</th><th class="num">vs statico</th><th class="num">p</th></tr></thead><tbody>${
-      rs.runs.map((r) => `<tr><td>${esc(r.name)}<br><span class="hint">${esc(r.execution_mode)} · ${date(r.timestamp_utc)}</span></td>
+  $("#research").innerHTML = !rs.available ? `<div class="empty">Nessuna prova nel registro.</div>`
+    : `<p class="hint">${rs.trials} prove registrate</p><div class="table-wrap"><table><thead><tr><th>Configurazione</th><th class="num">CAGR</th><th class="num">Sharpe</th><th class="num">Max DD</th><th class="num">p</th></tr></thead><tbody>${
+      rs.runs.map((r) => `<tr><td>${esc(r.name)}<br><span class="hint">${date(r.timestamp_utc)}</span></td>
         <td class="num">${pct(r.cagr, 2)}</td><td class="num">${num(r.annualized_sharpe)}</td><td class="num">${pct(r.max_drawdown)}</td>
-        <td class="num ${r.cagr_vs_static_exposure >= 0 ? "pos" : "neg"}">${r.cagr_vs_static_exposure >= 0 ? "+" : ""}${pct(r.cagr_vs_static_exposure, 2)}</td>
         <td class="num">${num(r.permutation_p_value)}</td></tr>`).join("")
     }</tbody></table></div>
-    <details><summary>Confronto con i portafogli passivi</summary>${Object.entries(rs.baselines).map(([name, rows]) => `
+    <details class="inner"><summary>Confronto con i portafogli passivi</summary>${Object.entries(rs.baselines).map(([name, rows]) => `
       <p class="hint" style="margin:10px 0 4px">${esc(name)}</p><div class="table-wrap"><table><thead><tr><th>Portafoglio</th><th class="num">CAGR</th><th class="num">Sharpe</th><th class="num">Max DD</th></tr></thead><tbody>${
       rows.map((b) => `<tr><td>${esc(SCENARIO_TEXT[b.scenario] || b.scenario || "")}</td><td class="num">${pct(b.cagr, 2)}</td><td class="num">${num(b.annualized_sharpe)}</td><td class="num">${pct(b.max_drawdown)}</td></tr>`).join("")
     }</tbody></table></div>`).join("")}</details>`;
 }
 
-const _render = render;
-render = function (d) { _render(d); try { renderNews(); } catch (e) {} try { setupSimulator(d); } catch (e) {} };
+// ---------- grafici (si ridisegnano al cambio di tema o di sezione) ----------
+let raceDrawn = false;
+function drawCharts(d) {
+  if (d.error) return;
+  const race = $("#c-race");
+  if (race && $("#v-oggi").classList.contains("active")) {
+    const series = (d.strategies || []).filter((r) => r.started && r.history && r.history.length).map((r) => {
+      const info = portfolio(r.name), base = r.history[0][1];
+      return { key: r.name, name: info.name, color: info.color,
+        points: r.history.filter((h) => h[1] != null).map((h) => ({ x: new Date(h[0]), y: base ? h[1] / base - 1 : 0 })) };
+    });
+    raceChart(race, series);
+    if (raceDrawn) race.querySelectorAll("path.line").forEach((pth) => { pth.style.animation = "none"; pth.style.strokeDasharray = "none"; });
+    raceDrawn = true;
+  }
+  const eq = $("#c-equity");
+  if (eq && $("#v-principale").classList.contains("active")) {
+    const rows = window.__alloc || [];
+    const maxW = Math.max(0.05, ...rows.map((r) => Math.max(r.target, r.current || 0)));
+    allocationChart($("#c-alloc"), rows, maxW * 1.05);
+    if (d.paper.state.halted) $("#c-alloc").insertAdjacentHTML("beforeend", `<p class="hint" style="margin-top:8px">Sistema fermo: obiettivo tutto in liquidità.</p>`);
+    const p = d.paper, L = d.ips.limits;
+    const all = (p.history || []).filter((r) => r.equity != null);
+    const real = all.filter((r) => r.mode === "SUBMIT");
+    const hist = (real.length ? real : all).map((r) => ({ ...r, x: new Date(r.run) }));
+    if (hist.length) {
+      lineChart(eq, hist.map((r) => ({ x: r.x, y: r.equity,
+        label: `<strong>${money(r.equity)}</strong><br><span class="muted">${datetime(r.run)}, ${esc((STATUS_TEXT[r.status] || r.status).toLowerCase())}</span>` })),
+        { aria: "Capitale del principale nel tempo", fmtY: (v) => NF(0).format(v) });
+      const refs = [
+        { y: L.reduce_only_drawdown, label: pct(L.reduce_only_drawdown, 0), color: "--warning" },
+        { y: L.stop_drawdown, label: pct(L.stop_drawdown, 0), color: "--serious" },
+      ];
+      if (L.ips_max_drawdown != null) refs.push({ y: L.ips_max_drawdown, label: pct(L.ips_max_drawdown, 0), color: "--critical" });
+      lineChart($("#c-dd"), hist.map((r) => ({ x: r.x, y: r.drawdown ?? 0,
+        label: `<strong>${pct(r.drawdown)}</strong> dal massimo<br><span class="muted">${datetime(r.run)}</span>` })),
+        { aria: "Distanza dal massimo nel tempo", fmtY: (v) => pct(v, 0), refs, yMax: 0, right: 44 });
+    } else {
+      eq.innerHTML = emptyPaper();
+      $("#c-dd").innerHTML = `<div class="empty">Comparirà dopo la prima sera di lavoro.</div>`;
+    }
+  }
+}
+
+function render(d) {
+  window.__data = d;
+  if (d.error) {
+    $("#status").innerHTML = `<h1>Dati non leggibili.</h1><p class="err">${esc(d.error)}</p>`;
+    return;
+  }
+  $("#brand-sub").textContent = "";
+  renderToday(d);
+  const keep = document.querySelector("#core details.more")?.open;
+  renderCore(d);
+  if (keep) document.querySelector("#core details.more").open = true;
+  drawCharts(d);
+  try { renderNews(); } catch (e) {}
+  try { setupSimulator(d); } catch (e) {}
+}
 
 async function load() {
   try {
     const res = await fetch("/api/overview", { cache: "no-store" });
     render(await res.json());
   } catch (e) {
-    $("#app").innerHTML = `<div class="card err">Dashboard non raggiungibile: il server è ancora acceso? (${esc(e.message)})</div>`;
+    $("#status").innerHTML = `<h1>Non raggiungo il sistema.</h1><p>Controlla che il server sia acceso e che Tailscale sia attivo sul telefono. (${esc(e.message)})</p>`;
   }
 }
 load();
 setInterval(load, 60000);
+let resizeTimer = null;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (window.__data) drawCharts(window.__data); }, 150); });
 
 // ---------- simulatore di accumulo ----------
 const simState = { ready: false, data: null };
@@ -536,22 +784,22 @@ function runSimulation() {
   const lastArr = Array.from(byMonth[months]); const below = lastArr.filter((v) => v < paid).length / paths;
   const perDay = final[1] * cagr / 365;
   $("#sim-tiles").innerHTML = `
-    <div class="tile"><div class="label">Totale versato</div><div class="value">${NF(0).format(paid)} €</div><div class="foot">in ${years} anni</div></div>
-    <div class="tile"><div class="label">Scenario centrale</div><div class="value">${NF(0).format(final[1])} €</div><div class="foot">metà degli scenari sopra, metà sotto</div></div>
-    <div class="tile"><div class="label">Forchetta (10–90%)</div><div class="value" style="font-size:18px;margin-top:6px">${NF(0).format(final[0])} – ${NF(0).format(final[2])} €</div><div class="foot">${pct(below, 0)} degli scenari sotto il versato</div></div>
-    <div class="tile"><div class="label">A quel punto rende in media</div><div class="value">~${NF(0).format(perDay)} €/giorno</div><div class="foot">al ${pct(cagr, 1)} annuo storico; i singoli giorni oscillano molto</div></div>`;
+    <div><div class="label">Tra ${years} anni, scenario centrale</div><div class="value big">${NF(0).format(final[1])} €</div><div class="foot">metà degli scenari sopra, metà sotto</div></div>
+    <div><div class="label">Versati in tutto</div><div class="value">${NF(0).format(paid)} €</div><div class="foot">capitale iniziale più versamenti</div></div>
+    <div><div class="label">Forchetta 10–90%</div><div class="value">${NF(0).format(final[0])}–${NF(0).format(final[2])} €</div><div class="foot">${pct(below, 0)} degli scenari sotto il versato</div></div>
+    <div><div class="label">A quel punto rende circa</div><div class="value">${NF(0).format(perDay)} €/giorno</div><div class="foot">media al ${pct(cagr, 1)} annuo; i singoli giorni oscillano molto</div></div>`;
   // grafico a ventaglio
   const el = $("#sim-chart"), W = 640, H = 220, m = { t: 10, r: 16, b: 26, l: 64 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
   const yMax = Math.max(bands[months][2], paid) * 1.05;
   const X = (i) => m.l + (i / months) * iw, Y = (v) => m.t + (1 - v / yMax) * ih;
   const ticks = niceTicks(0, yMax, 4);
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valore del portafoglio nel tempo: scenario centrale e forchetta">`;
-  for (const t of ticks) if (t <= yMax) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${cssVar("--grid")}"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${NF(0).format(t)}</text>`;
+  for (const t of ticks) if (t <= yMax) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${cssVar("--line")}"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${NF(0).format(t)}</text>`;
   for (let yr = 0; yr <= years; yr += Math.max(1, Math.ceil(years / 8))) svg += `<text x="${X(yr * 12)}" y="${H - 6}" text-anchor="middle">${yr === 0 ? "oggi" : yr + "a"}</text>`;
   const area = bands.map((b, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(b[2]).toFixed(1)}`).join("") + bands.slice().reverse().map((b, k) => `L${X(months - k).toFixed(1)},${Y(b[0]).toFixed(1)}`).join("") + "Z";
-  svg += `<path d="${area}" fill="${cssVar("--series-1")}" opacity="0.18"/>`;
-  svg += `<path d="${bands.map((b, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(initial + monthly * i).toFixed(1)}`).join("")}" fill="none" stroke="${cssVar("--text-muted")}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-  svg += `<path d="${bands.map((b, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(b[1]).toFixed(1)}`).join("")}" fill="none" stroke="${cssVar("--series-1")}" stroke-width="2"/>`;
+  svg += `<path d="${area}" fill="${cssVar("--p-core")}" opacity="0.18"/>`;
+  svg += `<path d="${bands.map((b, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(initial + monthly * i).toFixed(1)}`).join("")}" fill="none" stroke="${cssVar("--muted")}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  svg += `<path d="${bands.map((b, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(b[1]).toFixed(1)}`).join("")}" fill="none" stroke="${cssVar("--p-core")}" stroke-width="2"/>`;
   svg += `<rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
   el.innerHTML = svg;
   const s2 = el.querySelector("svg");
@@ -564,12 +812,12 @@ function runSimulation() {
 }
 function setupSimulator(d) {
   const sim = d.simulator;
-  if (!sim || !sim.available) { $("#sim-wrap").style.display = "none"; return; }
+  if (!sim || !sim.available) { $("#sim").innerHTML = `<div class="empty">Il simulatore ha bisogno dei risultati del torneo delle strategie.</div>`; return; }
   simState.data = sim;
   if (!simState.ready) {
     $("#sim-strategy").innerHTML = Object.keys(sim.monthly).map((k) => `<option>${esc(k)}</option>`).join("");
     ["#sim-strategy", "#sim-initial", "#sim-monthly", "#sim-years"].forEach((id) => $(id).addEventListener("input", runSimulation));
-    $("#sim-hint").textContent += ` Dati: ${date(sim.start)} → ${date(sim.end)}.`;
+    $("#sim-hint").textContent += ` Dati dal ${date(sim.start)} al ${date(sim.end)}.`;
     simState.ready = true;
     runSimulation();
   }
@@ -581,13 +829,13 @@ function renderNews() {
   const list = $("#news-list");
   const n = (window.__data && window.__data.news) || { available: false };
   if (!n.available) {
-    list.innerHTML = `<div class="empty">Ancora nessuna notizia: si aggiornano con <code>project-alpha news-fetch</code> (ogni ora con l'attività pianificata).</div>`;
+    list.innerHTML = `<div class="empty">Ancora nessuna notizia: il sistema le scarica ogni ora.</div>`;
     return;
   }
   const q = newsState.q.trim().toLowerCase();
   const rows = n.items.filter((it) => it.feeds.includes(newsState.feed)).filter((it) =>
     !q || (it.headline + " " + it.summary + " " + it.symbols.join(" ")).toLowerCase().includes(q));
-  $("#news-hint").textContent = `Solo informazione: il sistema non le usa per decidere · ${rows.length} notizie · aggiornate ${datetime(n.updated)}`;
+  $("#news-hint").textContent = `Solo da leggere: il sistema non le usa per decidere. ${rows.length} notizie, aggiornate ${datetime(n.updated)}.`;
   if (!rows.length) { list.innerHTML = `<div class="empty">Nessuna notizia per questa ricerca.</div>`; return; }
   let html = "", day = "";
   for (const it of rows.slice(0, 200)) {
@@ -597,7 +845,7 @@ function renderNews() {
     const chips = it.symbols.slice(0, 6).map((s) => `<span class="chip">${esc(s)}</span>`).join("");
     const title = it.url && /^https?:\/\//.test(it.url)
       ? `<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.headline)}</a>` : `<strong>${esc(it.headline)}</strong>`;
-    html += `<div class="news-item">${title}<div class="news-meta">${d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })} · ${esc(it.source)}${chips}</div>${it.summary ? `<div class="news-sum">${esc(it.summary)}</div>` : ""}</div>`;
+    html += `<div class="news-item">${title}<div class="news-meta">${d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}, ${esc(it.source)}${chips}</div>${it.summary ? `<div class="news-sum">${esc(it.summary)}</div>` : ""}</div>`;
   }
   list.innerHTML = html;
 }
@@ -660,7 +908,7 @@ async function refreshPush() {
     return;
   }
   if (pushState.sub) {
-    pushUI(`✓ Attive su questo dispositivo · ${pushState.devices} dispositiv${pushState.devices === 1 ? "o" : "i"} iscritt${pushState.devices === 1 ? "o" : "i"}. Ogni sera arriva l'esito, subito gli avvisi gravi.`, [
+    pushUI(`Attive su questo dispositivo (${pushState.devices} dispositiv${pushState.devices === 1 ? "o" : "i"} in tutto). Ogni sera arriva l'esito; gli avvisi gravi arrivano subito.`, [
       ["Invia una prova", async () => {
         const r = await postJSON("/api/push/test", {});
         $("#push-status").textContent = r.sent ? `Prova inviata a ${r.sent} dispositiv${r.sent === 1 ? "o" : "i"}.` : `Nessun invio riuscito ${r.failed.length ? "(" + r.failed.join(", ") + ")" : ""}.`;
@@ -686,6 +934,7 @@ async function refreshPush() {
   }
 }
 refreshPush();
+show((location.hash || "#oggi").slice(1), false);
 </script>
 </body>
 </html>

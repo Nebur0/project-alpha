@@ -214,7 +214,12 @@ def strategies_section(root: Path) -> list[dict[str, Any]]:
         except Exception:  # una configurazione rotta non deve spegnere la dashboard
             continue
         log = _read_csv(config.log)
-        row: dict[str, Any] = {"name": config.name, "broker": config.broker, "started": False}
+        row: dict[str, Any] = {
+            "name": config.name,
+            "broker": config.broker,
+            "budget": config.budget,
+            "started": False,
+        }
         if log is not None:
             real = log.loc[log["mode"] == "SUBMIT"]
             if not real.empty:
@@ -230,6 +235,14 @@ def strategies_section(root: Path) -> list[dict[str, Any]]:
                         "exposure": _clean(last["current_exposure"]),
                         "status": _clean(last["status"]),
                         "runs": int(len(real)),
+                        "history": [
+                            [_clean(ts), _clean(eq)]
+                            for ts, eq in zip(
+                                real["run_timestamp_utc"].tail(250),
+                                real["equity"].tail(250),
+                                strict=True,
+                            )
+                        ],
                     }
                 )
         rows.append(row)
