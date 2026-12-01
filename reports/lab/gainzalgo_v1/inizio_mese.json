@@ -1,0 +1,21 @@
+{
+  "esposizione_media": 0.19196637085474078,
+  "inizio_mese": {
+    "cagr": 0.01790444120368151,
+    "sharpe": 0.26235775232963177,
+    "maxdd": -0.10585794265054482
+  },
+  "spy_sempre": {
+    "cagr": 0.1457347603789283,
+    "sharpe": 0.8155570155251427,
+    "maxdd": -0.33793819113402745
+  },
+  "spy_stessa_esposizione": {
+    "cagr": 0.029315006923026132,
+    "sharpe": 0.8155570155251428,
+    "maxdd": -0.07235721885831814
+  },
+  "p_sharpe_vs_spy": 0.9595,
+  "quota_rendimento_spy_nei_giorni_inizio_mese": 0.21514762070778662,
+  "esito": "scartata"
+}

@@ -90,3 +90,47 @@ azioni arriva intorno al cambio del mese.
   bootstrap a blocchi (12 mesi, 2.000 campioni) **p ≤ 0,05**.
 
 Prove totali di questo laboratorio: 13 (12 + 1).
+
+---
+
+## Risultati (2026-12-01)
+
+File: `reports/lab/gainzalgo_v1/risultati_giornalieri.csv`,
+`reports/lab/gainzalgo_v1/inizio_mese.json`. G3 (15 minuti) va eseguita sul
+PC con `python -m project_alpha.gainz_lab`: le regole sono già fissate qui.
+
+### GainzAlgo V2 Alpha, dati giornalieri: 8 prove su 8 scartate
+
+| Dati | Rapporto | Operazioni | Vinte | Media per operazione | Entrate a caso | p contro il caso | Con costi doppi |
+|---|---|---|---|---|---|---|---|
+| ETF | 1:1 | 284 | 51,4% | −0,08 R | −0,11 R | 0,32 | −0,18 R |
+| ETF | 2:3 | 282 | 44,7% | +0,01 R | −0,10 R | 0,09 | −0,10 R |
+| ETF | 1:2 | 278 | 38,5% | +0,02 R | −0,10 R | 0,09 | −0,08 R |
+| ETF | 1:4 | 259 | 24,3% | +0,04 R | −0,08 R | 0,17 | −0,07 R |
+| DEV15 | 1:1 | 339 | 47,5% | −0,07 R | −0,05 R | 0,62 | −0,11 R |
+| DEV15 | 2:3 | 337 | 41,3% | 0,00 R | −0,04 R | 0,27 | −0,05 R |
+| DEV15 | 1:2 | 334 | 35,9% | +0,04 R | −0,05 R | 0,14 | −0,01 R |
+| DEV15 | 1:4 | 313 | 21,7% | −0,04 R | −0,02 R | 0,56 | −0,08 R |
+
+Lettura:
+
+- **Il "75% di vincite" non c'è**: il massimo è 51% (rapporto 1:1), e con
+  obiettivi più lontani scende come deve scendere (36–39% a 1:2, 22–24% a
+  1:4).
+- Il risultato medio per operazione è attorno a zero: tra −0,08 e +0,04
+  volte il rischio. Nessuna prova supera il test (p ≤ 0,0042), nessuna batte
+  in modo significativo le entrate a caso, e con costi doppi sono tutte
+  negative.
+- Sugli ETF il segnale fa un po' meglio delle entrate a caso (p 0,09), ma è
+  il genere di differenza che con 12 prove capita per fortuna.
+
+### Effetto di inizio mese su SPY (2018 → 2026): scartato
+
+- Investito il 19% dei giorni, ha preso il 22% del rendimento di SPY: quasi
+  esattamente la sua parte, cioè nessun effetto speciale in questo periodo.
+- Sharpe 0,26 contro 0,82 di SPY sempre investito (p = 0,96).
+- Coerente con gli studi più recenti: l'effetto documentato fino agli anni
+  '90–2000 si è molto attenuato da quando è noto.
+
+Prove totali registrate in questo laboratorio finora: 9 (8 + 1); G3 ne
+aggiungerà 4.
