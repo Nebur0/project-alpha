@@ -192,3 +192,39 @@ Soglia statistica: p ≤ 0,0042 (12 prove). Nessuna strategia la supera.
      in guadagno paga il 26% e le perdite sugli ETF non compensano.
 3. Conclusione: **niente cambia** nel paper trading; resta in prova il
    portafoglio permanente.
+
+---
+
+# Torneo 3: seguire la tendenza sulle candele settimanali
+
+## Pre-registrazione (2026-12-01, prima dei risultati)
+
+**Idea del proprietario.** Lavorare con le candele, ma lente: candele
+settimanali, dove rumore e costi pesano meno, per seguire la tendenza di
+asset diversi (azioni, obbligazioni, oro, immobiliare).
+
+**Onestà sul contesto.** Il torneo 1 ha già provato la tendenza con
+decisione **mensile** (C3 momentum 12 mesi, C4 media mobile 10 mesi):
+cadute minori ma nessun vantaggio solido. Questo torneo prova la stessa
+famiglia di regole con decisione **settimanale**: le prove contano tutte
+insieme (8 + 4 + 4 = **16 prove** sugli stessi dati).
+
+**Regole comuni:** come il torneo 1 (stessi 10 ETF e dati, ritardo di un
+giorno, deriva dei pesi, 10 punti base per lato, liquidità 0%), con la
+decisione presa **all'ultima chiusura di ogni settimana** sulla serie delle
+chiusure settimanali. Ogni ETF "in tendenza" pesa quanto nel core; gli ETF
+fuori tendenza vanno in liquidità. Riferimento: R (core con vol target 8%).
+Periodo di valutazione: lo stesso del torneo 1 (da febbraio 2017).
+
+| | Strategia | Regola sulle candele settimanali (parametri fissi, "da manuale") | Fonte |
+|---|---|---|---|
+| W1 | Media mobile 40 settimane | chiusura settimanale > media delle ultime 40 chiusure settimanali | Faber (2007), versione settimanale |
+| W2 | Momentum 52 settimane | rendimento delle ultime 52 settimane > 0 | Moskowitz, Ooi, Pedersen (2012) |
+| W3 | Incrocio delle medie 10/40 | media delle ultime 10 chiusure settimanali > media delle ultime 40 | regola classica dei trend follower |
+| W4 | Rottura dei canali (Donchian) | entra quando la chiusura supera il massimo delle 20 settimane precedenti, esce quando scende sotto il minimo delle 10 settimane precedenti | regola delle "tartarughe" (Dennis, 1983), su candele settimanali |
+
+**Criteri:** gli stessi del torneo 1, con Bonferroni su **16 prove**
+(p ≤ 0,05/16 ≈ 0,0031). Una regola **promettente** (criteri 2 e 3 senza
+soglia statistica) può entrare in paper trading in parallelo solo con una
+decisione del proprietario. Si riportano anche il confronto con il core al
+100% (C1) e la quota di tempo in liquidità.
