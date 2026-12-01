@@ -17,5 +17,6 @@
   {"date": "2026-11-24", "title": "Parte Bitcoin", "text": "Quarta prova: 1.000 € su IBIT, dentro quando il prezzo è sopra la media di 200 giorni, fuori quando scende."},
   {"date": "2026-11-24", "title": "Stress dei costi", "text": "La V1 viene riprovata con costi di esecuzione più alti (0, 5, 10, 20 punti base) per vedere quanto regge."},
   {"date": "2026-11-27", "title": "Pronto per il cloud", "text": "Script per spostare tutto su un server, così il sistema lavora anche con il PC spento."},
-  {"date": "2026-12-01", "title": "Nuova app", "text": "Restyling completo: numero che segue il dito, pagina per ogni portafoglio, effetti visivi e il Diario."}
+  {"date": "2026-12-01", "title": "Nuova app", "text": "Restyling completo: numero che segue il dito, pagina per ogni portafoglio, effetti visivi e il Diario."},
+  {"date": "2026-12-01", "title": "Laboratorio GainzAlgo", "text": "L'indicatore da 300 $ che promette il 75% di vincite, provato con le sue regole su 10 anni di ETF e titoli: vince tra il 22% e il 51% delle volte e in media non guadagna. Scartato, insieme all'effetto di inizio mese."}
 ]
