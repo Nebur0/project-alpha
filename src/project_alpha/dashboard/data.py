@@ -463,9 +463,11 @@ def candles_section(root: Path) -> dict[str, Any]:
             )
             if daily.empty:
                 continue
-            weekly = daily.resample("W-FRI").agg(
-                {"open": "first", "high": "max", "low": "min", "close": "last"}
-            ).dropna()
+            weekly = (
+                daily.resample("W-FRI")
+                .agg({"open": "first", "high": "max", "low": "min", "close": "last"})
+                .dropna()
+            )
             # la settimana in corso porta la data dell'ultimo giorno disponibile
             last_days = daily["close"].resample("W-FRI").apply(lambda s: s.index.max()).dropna()
             weekly.index = pd.DatetimeIndex(last_days.loc[weekly.index].to_numpy())
