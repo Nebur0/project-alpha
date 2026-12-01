@@ -228,3 +228,37 @@ Periodo di valutazione: lo stesso del torneo 1 (da febbraio 2017).
 soglia statistica) può entrare in paper trading in parallelo solo con una
 decisione del proprietario. Si riportano anche il confronto con il core al
 100% (C1) e la quota di tempo in liquidità.
+
+## Risultati del torneo 3 (2026-12-01)
+
+Comando: `project-alpha strategy-lab --tournament 3 --output reports/lab/etf_torneo_v3_settimanale`.
+Nota d'implementazione: i dati del laboratorio sono chiusure, quindi in W4
+"massimo" e "minimo" sono la chiusura settimanale più alta e più bassa.
+
+| Strategia | Rend. annuo | Volatilità | Sharpe | Max DD | In liquidità | Sottoperiodi vinti | p | Esito |
+|---|---|---|---|---|---|---|---|---|
+| R. Attuale (decisione settimanale) | 5,1% | 8,5% | 0,63 | −17,5% | 21% | — | — | riferimento |
+| **W1 Media mobile 40 settimane** | **6,7%** | 7,5% | **0,90** | **−8,6%** | 29% | 1/3 | 0,08 | scartata |
+| W2 Momentum 52 settimane | 5,6% | 8,6% | 0,68 | −16,8% | 29% | 1/3 | 0,35 | scartata |
+| W3 Incrocio 10/40 settimane | 5,8% | 9,3% | 0,65 | −22,6% | 29% | 2/3 | 0,40 | scartata (drawdown) |
+| W4 Donchian 20/10 settimane | 4,2% | 6,1% | 0,70 | −7,5% | 45% | 1/3 | 0,39 | scartata |
+
+Soglia statistica: p ≤ 0,0031 (16 prove).
+
+### Lettura
+
+1. **Nessuna regola passa i criteri.** Le differenze di Sharpe restano nel
+   campo del caso con 10 anni di dati e 16 prove.
+2. **W1, la media mobile di 40 settimane, è il risultato più interessante
+   di tutti i tornei**: più rendimento (6,7% contro 5,1%) e **caduta massima
+   dimezzata** (−8,6% contro −17,5%). Ma il vantaggio viene quasi tutto dal
+   2020–2022, quando ha evitato il crollo congiunto di azioni e
+   obbligazioni del 2022; negli altri due sottoperiodi fa leggermente
+   peggio. Per le regole registrate è scartata (vince 1 sottoperiodo su 3,
+   p 0,08): non entra in paper trading.
+3. **Uso informativo.** La media di 40 settimane (circa 200 giorni di borsa)
+   è la stessa linea che usa il portafoglio bitcoin: la mostriamo nella
+   schermata delle candele, per ogni strumento, come indicazione di
+   tendenza. Il sistema non la usa per decidere.
+
+Prove complessive sugli ETF: 16. Prove totali del progetto: 35.

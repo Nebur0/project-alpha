@@ -160,6 +160,69 @@ STRATEGIES_20D: dict[str, Strategy] = {
 }
 
 # ----------------------------------------------------------------------
+# Torneo 3: tendenza sulle candele settimanali (docs/TORNEO.md)
+# ----------------------------------------------------------------------
+
+
+def _weekly(history: pd.DataFrame) -> pd.DataFrame:
+    """Chiusure settimanali (ultimo giorno di borsa di ogni settimana)."""
+    return history.groupby(history.index.to_period("W-FRI")).tail(1)
+
+
+def media_mobile_40s(history: pd.DataFrame) -> Weights:
+    weekly = _weekly(history)
+    last, window = weekly.iloc[-1], weekly.iloc[-40:]
+    return {s: w for s, w in CORE_WEIGHTS.items() if last[s] > window[s].mean()}
+
+
+def momentum_52s(history: pd.DataFrame) -> Weights:
+    weekly = _weekly(history)
+    momentum = weekly.iloc[-1] / weekly.iloc[-53] - 1.0
+    return {s: w for s, w in CORE_WEIGHTS.items() if momentum[s] > 0}
+
+
+def incrocio_10_40s(history: pd.DataFrame) -> Weights:
+    weekly = _weekly(history)
+    fast, slow = weekly.iloc[-10:].mean(), weekly.iloc[-40:].mean()
+    return {s: w for s, w in CORE_WEIGHTS.items() if fast[s] > slow[s]}
+
+
+def donchian_20_10s(history: pd.DataFrame) -> Weights:
+    """Entra sopra il massimo delle 20 chiusure settimanali precedenti, esce sotto il minimo delle 10."""
+    weekly = _weekly(history)
+    weights = {}
+    for symbol, weight in CORE_WEIGHTS.items():
+        closes = weekly[symbol].to_numpy()
+        inside = False
+        for i in range(20, len(closes)):
+            if not inside and closes[i] > closes[i - 20 : i].max():
+                inside = True
+            elif inside and closes[i] < closes[i - 10 : i].min():
+                inside = False
+        if inside:
+            weights[symbol] = weight
+    return weights
+
+
+def weekly_dates(
+    index: pd.DatetimeIndex, *, min_history: int = LOOKBACK_12M + 1
+) -> list[pd.Timestamp]:
+    """Ultimo giorno di borsa di ogni settimana con almeno ``min_history`` giorni di storia."""
+    positions = pd.Series(np.arange(len(index)), index=index)
+    week_ends = positions.groupby(index.to_period("W-FRI")).max()
+    return [index[i] for i in week_ends if i >= min_history and i < len(index) - 1]
+
+
+STRATEGIES_WEEKLY: dict[str, Strategy] = {
+    REFERENCE: attuale_vol_target,
+    "W1_media_mobile_40s": media_mobile_40s,
+    "W2_momentum_52s": momentum_52s,
+    "W3_incrocio_10_40s": incrocio_10_40s,
+    "W4_donchian_20_10s": donchian_20_10s,
+}
+
+
+# ----------------------------------------------------------------------
 # Motore comune
 # ----------------------------------------------------------------------
 
@@ -367,6 +430,7 @@ TOURNAMENTS = {
     # nome: (strategie, regola delle date, prove complessive sugli stessi dati)
     "1": (STRATEGIES, decision_dates, 8),
     "2": (STRATEGIES_20D, day20_dates, 12),
+    "3": (STRATEGIES_WEEKLY, weekly_dates, 16),
 }
 
 
@@ -381,6 +445,10 @@ def run_tournament(
     strategies, rule, trials = TOURNAMENTS[tournament]
     closes = load_closes(bars)
     start = rule(closes.index)[0]
+    if tournament == "3":
+        # stesso periodo di valutazione del torneo 1 (pre-registrazione)
+        first = decision_dates(closes.index)[0]
+        start = next(d for d in rule(closes.index) if d >= first)
     results = {
         name: run_strategy(
             closes,

@@ -145,3 +145,32 @@ def test_20_day_strategies() -> None:
     assert "TLT" in lab.inversione_20g(history) and "SPY" not in lab.inversione_20g(history)
     assert "SPY" in lab.migliori3_20g(history)
     assert "TLT" in lab.peggiori3_20g(history)
+
+
+def test_weekly_dates_are_last_session_of_each_week() -> None:
+    index = pd.bdate_range("2020-01-01", "2021-06-30")
+    dates = lab.weekly_dates(index, min_history=0)
+
+    assert all(d.weekday() == 4 for d in dates if d + pd.offsets.BDay(1) in index)
+    assert pd.Timestamp("2021-04-02") in dates  # venerdì
+
+
+def test_weekly_trend_rules() -> None:
+    index = pd.bdate_range("2019-01-01", periods=400)
+    data = {s: np.linspace(100, 100, 400) for s in lab.UNIVERSE}
+    data["SPY"] = np.linspace(100, 160, 400)
+    data["TLT"] = np.linspace(160, 100, 400)
+    history = pd.DataFrame(data, index=index)
+
+    for rule in (lab.media_mobile_40s, lab.momentum_52s, lab.incrocio_10_40s, lab.donchian_20_10s):
+        weights = rule(history)
+        assert "SPY" in weights and "TLT" not in weights, rule.__name__
+        assert weights["SPY"] == lab.CORE_WEIGHTS["SPY"]
+
+
+def test_donchian_exits_after_a_break_down() -> None:
+    index = pd.bdate_range("2019-01-01", periods=400)
+    spy = np.concatenate([np.linspace(100, 150, 300), np.linspace(150, 110, 100)])
+    data = {s: np.full(400, 100.0) for s in lab.UNIVERSE}
+    data["SPY"] = spy
+    assert "SPY" not in lab.donchian_20_10s(pd.DataFrame(data, index=index))
