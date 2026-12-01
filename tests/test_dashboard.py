@@ -101,6 +101,9 @@ def test_server_is_local_only_and_read_only(repo) -> None:
         with urllib.request.urlopen(f"{base}/api/overview") as response:
             assert json.loads(response.read())["ips"]["name"] == "core_bilanciato_v1"
 
+        with urllib.request.urlopen(f"{base}/api/candles") as response:
+            assert "symbols" in json.loads(response.read())
+
         post = urllib.request.Request(f"{base}/api/overview", data=b"{}", method="POST")
         with pytest.raises(urllib.error.HTTPError) as error:
             urllib.request.urlopen(post)
@@ -221,3 +224,42 @@ def test_journal_merges_milestones_evenings_and_engine_events(tmp_path) -> None:
     assert [item["kind"] for item in items] == ["sistema", "problema", "sera", "progetto"]
     assert items[2]["orders"] == [{"symbol": "SPY", "side": "BUY", "notional": 1000}]
     assert items[3]["title"] == "Inizio"
+
+
+def test_candles_section_builds_daily_and_weekly_candles_with_trend(tmp_path) -> None:
+    from project_alpha.dashboard.data import candles_section
+
+    (tmp_path / "configs").mkdir()
+    shutil.copy(
+        Path(__file__).resolve().parents[1] / "configs" / "paper_permanente_v1.toml",
+        tmp_path / "configs" / "paper_permanente_v1.toml",
+    )
+    days = pd.bdate_range(end="2026-11-27", periods=400, tz="UTC") + pd.Timedelta(hours=5)
+    rows = []
+    for symbol, slope in (("SPY", 0.2), ("TLT", -0.1), ("GLD", 0.05)):
+        for i, ts in enumerate(days):
+            price = 100 + slope * i
+            rows.append(
+                {
+                    "symbol": symbol,
+                    "timestamp": ts,
+                    "open": price - 0.1,
+                    "high": price + 0.5,
+                    "low": price - 0.5,
+                    "close": price,
+                    "volume": 1,
+                }
+            )
+    data = tmp_path / "data" / "raw" / "bars_core.csv"
+    data.parent.mkdir(parents=True)
+    pd.DataFrame(rows).to_csv(data, index=False)
+
+    section = candles_section(tmp_path)
+
+    spy, tlt = section["symbols"]["SPY"], section["symbols"]["TLT"]
+    assert spy["trend"] is True and tlt["trend"] is False
+    assert spy["weekly"][-1][0] == "2026-11-27"
+    week = spy["weekly"][-1]
+    assert week[2] >= max(week[1], week[4]) and week[3] <= min(week[1], week[4])
+    assert spy["weekly"][-1][5] is not None  # media di 40 settimane disponibile
+    assert len(spy["daily"]) <= 260
