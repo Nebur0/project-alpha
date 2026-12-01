@@ -406,6 +406,89 @@ def journal_section(root: Path) -> dict[str, Any]:
     return {"available": bool(dated), "items": [event for _, event in dated[:JOURNAL_MAX]]}
 
 
+CANDLES_DAILY = 260
+CANDLES_WEEKLY = 160
+SMA_DAYS = 200
+SMA_WEEKS = 40
+
+
+def _ohlc_rows(frame: pd.DataFrame, sma: pd.Series, limit: int) -> list[list[Any]]:
+    tail = frame.tail(limit)
+    return [
+        [
+            stamp.date().isoformat(),
+            round(float(row.open), 4),
+            round(float(row.high), 4),
+            round(float(row.low), 4),
+            round(float(row.close), 4),
+            None if pd.isna(sma.loc[stamp]) else round(float(sma.loc[stamp]), 4),
+        ]
+        for stamp, row in tail.iterrows()
+    ]
+
+
+def candles_section(root: Path) -> dict[str, Any]:
+    """Candele giornaliere e settimanali di ogni strumento in prova, con le medie di tendenza.
+
+    Solo informazione: la media di 40 settimane (circa 200 giorni) è quella del
+    torneo 3 e del portafoglio bitcoin; il sistema non la usa per il core.
+    """
+    by_data: dict[Path, set[str]] = {}
+    for path in sorted((root / "configs").glob("paper_*.toml")):
+        try:
+            config = load_paper_config(path, root=root)
+        except Exception:
+            continue
+        by_data.setdefault(config.data, set()).update(config.symbols)
+
+    symbols: dict[str, Any] = {}
+    for data_path, wanted in by_data.items():
+        bars = _read_csv(data_path)
+        if bars is None:
+            continue
+        bars = bars.assign(
+            symbol=bars["symbol"].astype(str).str.upper(),
+            day=pd.to_datetime(bars["timestamp"], utc=True)
+            .dt.tz_convert("America/New_York")
+            .dt.tz_localize(None)
+            .dt.normalize(),
+        )
+        for symbol in sorted(wanted):
+            daily = (
+                bars.loc[bars["symbol"] == symbol]
+                .drop_duplicates("day", keep="last")
+                .set_index("day")[["open", "high", "low", "close"]]
+                .sort_index()
+                .astype(float)
+            )
+            if daily.empty:
+                continue
+            weekly = (
+                daily.resample("W-FRI")
+                .agg({"open": "first", "high": "max", "low": "min", "close": "last"})
+                .dropna()
+            )
+            # la settimana in corso porta la data dell'ultimo giorno disponibile
+            last_days = daily["close"].resample("W-FRI").apply(lambda s: s.index.max()).dropna()
+            weekly.index = pd.DatetimeIndex(last_days.loc[weekly.index].to_numpy())
+            sma_daily = daily["close"].rolling(SMA_DAYS).mean()
+            sma_weekly = weekly["close"].rolling(SMA_WEEKS).mean()
+            last_close = float(daily["close"].iloc[-1])
+            last_sma = sma_weekly.iloc[-1]
+            symbols[symbol] = {
+                "daily": _ohlc_rows(daily, sma_daily, CANDLES_DAILY),
+                "weekly": _ohlc_rows(weekly, sma_weekly, CANDLES_WEEKLY),
+                "trend": None if pd.isna(last_sma) else bool(last_close > float(last_sma)),
+                "distance": None if pd.isna(last_sma) else last_close / float(last_sma) - 1.0,
+            }
+    return {
+        "available": bool(symbols),
+        "sma_days": SMA_DAYS,
+        "sma_weeks": SMA_WEEKS,
+        "symbols": symbols,
+    }
+
+
 def overview(root: Path | str, config_path: Path | str) -> dict[str, Any]:
     """Tutto ciò che mostra la dashboard, in un'unica struttura JSON."""
     repo = Path(root)

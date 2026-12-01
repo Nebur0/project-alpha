@@ -192,3 +192,73 @@ Soglia statistica: p ≤ 0,0042 (12 prove). Nessuna strategia la supera.
      in guadagno paga il 26% e le perdite sugli ETF non compensano.
 3. Conclusione: **niente cambia** nel paper trading; resta in prova il
    portafoglio permanente.
+
+---
+
+# Torneo 3: seguire la tendenza sulle candele settimanali
+
+## Pre-registrazione (2026-12-01, prima dei risultati)
+
+**Idea del proprietario.** Lavorare con le candele, ma lente: candele
+settimanali, dove rumore e costi pesano meno, per seguire la tendenza di
+asset diversi (azioni, obbligazioni, oro, immobiliare).
+
+**Onestà sul contesto.** Il torneo 1 ha già provato la tendenza con
+decisione **mensile** (C3 momentum 12 mesi, C4 media mobile 10 mesi):
+cadute minori ma nessun vantaggio solido. Questo torneo prova la stessa
+famiglia di regole con decisione **settimanale**: le prove contano tutte
+insieme (8 + 4 + 4 = **16 prove** sugli stessi dati).
+
+**Regole comuni:** come il torneo 1 (stessi 10 ETF e dati, ritardo di un
+giorno, deriva dei pesi, 10 punti base per lato, liquidità 0%), con la
+decisione presa **all'ultima chiusura di ogni settimana** sulla serie delle
+chiusure settimanali. Ogni ETF "in tendenza" pesa quanto nel core; gli ETF
+fuori tendenza vanno in liquidità. Riferimento: R (core con vol target 8%).
+Periodo di valutazione: lo stesso del torneo 1 (da febbraio 2017).
+
+| | Strategia | Regola sulle candele settimanali (parametri fissi, "da manuale") | Fonte |
+|---|---|---|---|
+| W1 | Media mobile 40 settimane | chiusura settimanale > media delle ultime 40 chiusure settimanali | Faber (2007), versione settimanale |
+| W2 | Momentum 52 settimane | rendimento delle ultime 52 settimane > 0 | Moskowitz, Ooi, Pedersen (2012) |
+| W3 | Incrocio delle medie 10/40 | media delle ultime 10 chiusure settimanali > media delle ultime 40 | regola classica dei trend follower |
+| W4 | Rottura dei canali (Donchian) | entra quando la chiusura supera il massimo delle 20 settimane precedenti, esce quando scende sotto il minimo delle 10 settimane precedenti | regola delle "tartarughe" (Dennis, 1983), su candele settimanali |
+
+**Criteri:** gli stessi del torneo 1, con Bonferroni su **16 prove**
+(p ≤ 0,05/16 ≈ 0,0031). Una regola **promettente** (criteri 2 e 3 senza
+soglia statistica) può entrare in paper trading in parallelo solo con una
+decisione del proprietario. Si riportano anche il confronto con il core al
+100% (C1) e la quota di tempo in liquidità.
+
+## Risultati del torneo 3 (2026-12-01)
+
+Comando: `project-alpha strategy-lab --tournament 3 --output reports/lab/etf_torneo_v3_settimanale`.
+Nota d'implementazione: i dati del laboratorio sono chiusure, quindi in W4
+"massimo" e "minimo" sono la chiusura settimanale più alta e più bassa.
+
+| Strategia | Rend. annuo | Volatilità | Sharpe | Max DD | In liquidità | Sottoperiodi vinti | p | Esito |
+|---|---|---|---|---|---|---|---|---|
+| R. Attuale (decisione settimanale) | 5,1% | 8,5% | 0,63 | −17,5% | 21% | — | — | riferimento |
+| **W1 Media mobile 40 settimane** | **6,7%** | 7,5% | **0,90** | **−8,6%** | 29% | 1/3 | 0,08 | scartata |
+| W2 Momentum 52 settimane | 5,6% | 8,6% | 0,68 | −16,8% | 29% | 1/3 | 0,35 | scartata |
+| W3 Incrocio 10/40 settimane | 5,8% | 9,3% | 0,65 | −22,6% | 29% | 2/3 | 0,40 | scartata (drawdown) |
+| W4 Donchian 20/10 settimane | 4,2% | 6,1% | 0,70 | −7,5% | 45% | 1/3 | 0,39 | scartata |
+
+Soglia statistica: p ≤ 0,0031 (16 prove).
+
+### Lettura
+
+1. **Nessuna regola passa i criteri.** Le differenze di Sharpe restano nel
+   campo del caso con 10 anni di dati e 16 prove.
+2. **W1, la media mobile di 40 settimane, è il risultato più interessante
+   di tutti i tornei**: più rendimento (6,7% contro 5,1%) e **caduta massima
+   dimezzata** (−8,6% contro −17,5%). Ma il vantaggio viene quasi tutto dal
+   2020–2022, quando ha evitato il crollo congiunto di azioni e
+   obbligazioni del 2022; negli altri due sottoperiodi fa leggermente
+   peggio. Per le regole registrate è scartata (vince 1 sottoperiodo su 3,
+   p 0,08): non entra in paper trading.
+3. **Uso informativo.** La media di 40 settimane (circa 200 giorni di borsa)
+   è la stessa linea che usa il portafoglio bitcoin: la mostriamo nella
+   schermata delle candele, per ogni strumento, come indicazione di
+   tendenza. Il sistema non la usa per decidere.
+
+Prove complessive sugli ETF: 16. Prove totali del progetto: 35.

@@ -18,5 +18,7 @@
   {"date": "2026-11-24", "title": "Stress dei costi", "text": "La V1 viene riprovata con costi di esecuzione più alti (0, 5, 10, 20 punti base) per vedere quanto regge."},
   {"date": "2026-11-27", "title": "Pronto per il cloud", "text": "Script per spostare tutto su un server, così il sistema lavora anche con il PC spento."},
   {"date": "2026-12-01", "title": "Nuova app", "text": "Restyling completo: numero che segue il dito, pagina per ogni portafoglio, effetti visivi e il Diario."},
-  {"date": "2026-12-01", "title": "Laboratorio GainzAlgo", "text": "L'indicatore da 300 $ che promette il 75% di vincite, provato con le sue regole su 10 anni di ETF e titoli: vince tra il 22% e il 51% delle volte e in media non guadagna. Scartato, insieme all'effetto di inizio mese."}
+  {"date": "2026-12-01", "title": "Laboratorio GainzAlgo", "text": "L'indicatore da 300 $ che promette il 75% di vincite, provato con le sue regole su 10 anni di ETF e titoli: vince tra il 22% e il 51% delle volte e in media non guadagna. Scartato, insieme all'effetto di inizio mese."},
+  {"date": "2026-12-01", "title": "Torneo 3: candele settimanali", "text": "Quattro regole classiche per seguire la tendenza sulle candele settimanali. La media di 40 settimane dimezza le cadute (−8,6% contro −17,5%) e rende di più, ma non passa i test statistici: resta un'indicazione."},
+  {"date": "2026-12-01", "title": "Schermata Candele", "text": "Candele giornaliere e settimanali di ogni strumento, con la linea della media di tendenza e lo stato di tutti gli ETF in una lista."}
 ]

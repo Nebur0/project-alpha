@@ -885,7 +885,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--samples", type=int, default=5000, help="Ricampionamenti del bootstrap."
     )
     tournament.add_argument(
-        "--tournament", choices=["1", "2"], default="1", help="Torneo (docs/TORNEO.md)."
+        "--tournament", choices=["1", "2", "3"], default="1", help="Torneo (docs/TORNEO.md)."
     )
 
     fetch_intraday = commands.add_parser(

@@ -218,6 +218,19 @@ details.inner summary { cursor: pointer; color: var(--text-2); font-size: 13px; 
 .sim-figs .value { font: 700 20px/1.2 var(--display); letter-spacing: -.02em; }
 .sim-figs .foot { color: var(--muted); font-size: 12.5px; }
 
+/* candele */
+.candle-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.candle-head .seg button { padding: 6px 12px; font-size: 13px; }
+.ohlc { display: flex; gap: 4px 12px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; margin-top: 6px; min-height: 1.4em; }
+.ohlc b { color: var(--text-2); font-weight: 600; }
+.trend-card { display: grid; grid-template-columns: 12px 1fr; gap: 12px; background: var(--raise); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin-top: 16px; }
+.trend-card .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; }
+.trend-card strong { font-family: var(--display); font-size: 16px; }
+.trend-card p { margin: 4px 0 0; color: var(--text-2); font-size: 14px; }
+.c-row { cursor: pointer; }
+.c-row:hover { background: var(--sunk); }
+.c-row .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
 /* diario */
 .seg-scroll { overflow-x: auto; margin: 14px -20px 0; padding: 0 20px; scrollbar-width: none; }
 .seg-scroll::-webkit-scrollbar { display: none; }
@@ -276,7 +289,7 @@ details.inner summary { cursor: pointer; color: var(--text-2); font-size: 13px; 
   background: var(--glass); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
 }
-.tabbar ul { list-style: none; margin: 0 auto; padding: 0; max-width: 420px; display: grid; grid-template-columns: repeat(3, 1fr); }
+.tabbar ul { list-style: none; margin: 0 auto; padding: 0; max-width: 480px; display: grid; grid-template-columns: repeat(4, 1fr); }
 .tabbar button { width: 100%; border: 0; background: none; cursor: pointer; display: grid; justify-items: center; gap: 2px; padding: 6px 0; color: var(--muted); font-size: 11px; font-weight: 600; }
 .tabbar svg { width: 25px; height: 25px; }
 .tabbar button[aria-current="page"] { color: var(--accent); }
@@ -305,7 +318,9 @@ details.inner summary { cursor: pointer; color: var(--text-2); font-size: 13px; 
   ::view-transition-new(root) { animation: vt-in 320ms cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes vt-out { to { opacity: 0; transform: scale(.985); } }
   @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
-  .draw path.line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1100ms cubic-bezier(.2, .7, .2, 1) forwards; }
+  .draw path.line, .candles-in path.line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1100ms cubic-bezier(.2, .7, .2, 1) 300ms forwards; }
+  .candles-in .cdl { opacity: 0; animation: cdl-in 380ms ease-out forwards; animation-delay: var(--d); transform-box: fill-box; transform-origin: bottom; }
+  @keyframes cdl-in { from { opacity: 0; transform: scaleY(.3); } to { opacity: 1; transform: none; } }
   .draw path.area { opacity: 0; animation: fade 700ms 500ms ease-out forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes fade { to { opacity: 1; } }
@@ -351,6 +366,28 @@ details.inner summary { cursor: pointer; color: var(--text-2); font-size: 13px; 
       <button class="icon-btn theme" type="button" aria-label="Cambia tema chiaro o scuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     </header>
     <div id="detail"></div>
+  </section>
+
+  <!-- CANDELE -->
+  <section class="view" id="v-candele" aria-label="Candele">
+    <header class="top"><span class="spacer"></span><button class="icon-btn theme" type="button" aria-label="Cambia tema chiaro o scuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></header>
+    <div class="candle-head"><h1 class="page-title">Candele</h1>
+      <div class="seg" role="tablist" id="c-tf">
+        <button type="button" class="tab" data-tf="daily" role="tab">Giorni</button>
+        <button type="button" class="tab active" data-tf="weekly" role="tab">Settimane</button>
+      </div></div>
+    <div class="chips" id="c-chips" role="group" aria-label="Scegli lo strumento"></div>
+    <div class="hero" style="padding-top:10px">
+      <div class="label" id="c-label">—</div>
+      <div class="big" id="c-big"><span class="skeleton"></span></div>
+      <div class="delta" id="c-delta">&nbsp;</div>
+      <div class="ohlc" id="c-ohlc"></div>
+    </div>
+    <div class="stage" id="c-stage"></div>
+    <div class="legend" style="margin-top:8px"><span><i style="background:var(--up)"></i>Settimana o giorno in salita</span><span><i style="background:var(--down)"></i>In discesa</span><span><i style="background:var(--p-perm)"></i><span id="c-sma-label">Media di 40 settimane</span></span></div>
+    <div id="c-trend"></div>
+    <h2 class="sec">Tutti gli strumenti</h2>
+    <div class="list" id="c-all"></div>
   </section>
 
   <!-- FUTURO -->
@@ -406,6 +443,8 @@ details.inner summary { cursor: pointer; color: var(--text-2); font-size: 13px; 
   <ul>
     <li><button type="button" data-view="oggi" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 9-9"/><path d="M15 6h6v6"/></svg>Oggi</button></li>
+    <li><button type="button" data-view="candele">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 15v6M18 3v6M18 17v4"/><rect x="4" y="7" width="4" height="8" rx="1"/><rect x="16" y="9" width="4" height="8" rx="1"/><path d="M12 5v14"/><rect x="10" y="9" width="4" height="5" rx="1" fill="currentColor"/></svg>Candele</button></li>
     <li><button type="button" data-view="futuro">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Futuro</button></li>
     <li><button type="button" data-view="diario">
@@ -637,7 +676,7 @@ function route() {
 function routeNow() {
   const h = (location.hash || "").slice(1);
   if (h.startsWith("p/")) { ui.view = "p"; ui.detail = decodeURIComponent(h.slice(2)); }
-  else ui.view = h === "notizie" ? "diario" : ["futuro", "diario"].includes(h) ? h : "oggi";
+  else ui.view = h === "notizie" ? "diario" : ["futuro", "diario", "candele"].includes(h) ? h : "oggi";
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "v-" + ui.view));
   document.querySelectorAll(".tabbar button").forEach((b) => {
     const on = b.dataset.view === ui.view || (ui.view === "p" && b.dataset.view === "oggi");
@@ -853,6 +892,7 @@ function paint(d) {
   if (ui.view === "oggi") paintToday(d);
   if (ui.view === "p") paintDetail(d);
   if (ui.view === "futuro" && simState.ready) runSimulation();
+  if (ui.view === "candele") paintCandles();
 }
 function render(d) {
   window.__data = d;
@@ -959,6 +999,119 @@ function setupSimulator(d) {
   }
   if (ui.view === "futuro") runSimulation();
 }
+
+// ---------- candele ----------
+const candles = { data: null, at: 0, symbol: "SPY", tf: "weekly", loading: false, drawn: new Set() };
+async function loadCandles() {
+  if (candles.loading || (candles.data && Date.now() - candles.at < 300000)) return;
+  candles.loading = true;
+  try {
+    const res = await fetch("/api/candles", { cache: "no-store" });
+    candles.data = await res.json(); candles.at = Date.now();
+  } catch (e) {
+    candles.data = { error: e.message };
+  }
+  candles.loading = false;
+  if (ui.view === "candele") paintCandles();
+}
+const usd = (v, d = 2) => v == null ? "—" : NF(d).format(v) + " $";
+function candleNumber(el, v) {
+  if (v == null) { el.innerHTML = "—"; return; }
+  const [int, dec] = NF(2).format(v).split(",");
+  el.innerHTML = `${int}<span class="cents">,${dec} $</span>`;
+}
+
+function candleChart(el, rows, opts) {
+  // rows: [data, apertura, massimo, minimo, chiusura, media]
+  const W = Math.max(300, Math.round(el.clientWidth) || 680), H = W < 520 ? 260 : 320;
+  const m = { t: 12, r: 52, b: 24, l: 12 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const n = rows.length;
+  let lo = Infinity, hi = -Infinity;
+  for (const r of rows) { lo = Math.min(lo, r[3], r[5] ?? Infinity); hi = Math.max(hi, r[2], r[5] ?? -Infinity); }
+  const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const step = iw / n, bw = Math.max(1.5, Math.min(12, step * 0.62));
+  const X = (i) => m.l + step * (i + 0.5), Y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * ih;
+  const up = cssVar("--up"), down = cssVar("--down"), sma = cssVar("--p-perm");
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Candele e media di tendenza" class="${opts.animate ? "candles-in" : ""}">`;
+  for (const t of niceTicks(lo, hi, 4)) {
+    if (t < lo || t > hi) continue;
+    s += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(t)}" y2="${Y(t)}" stroke="${cssVar("--line")}" stroke-dasharray="2 5"/>`;
+    s += `<text x="${m.l + iw + 6}" y="${Y(t) + 4}">${esc(NF(t < 100 ? 1 : 0).format(t))}</text>`;
+  }
+  rows.forEach((r, i) => {
+    const green = r[4] >= r[1], c = green ? up : down, x = X(i);
+    const top = Y(Math.max(r[1], r[4])), bottom = Y(Math.min(r[1], r[4]));
+    s += `<g class="cdl" style="--d:${Math.round((i / n) * 500)}ms"><line x1="${x}" x2="${x}" y1="${Y(r[2])}" y2="${Y(r[3])}" stroke="${c}" stroke-width="1.2"/>`;
+    s += `<rect x="${x - bw / 2}" y="${top}" width="${bw}" height="${Math.max(1, bottom - top)}" rx="${Math.min(2, bw / 4)}" fill="${green ? c : c}" fill-opacity="${green ? 0.9 : 0.9}"/></g>`;
+  });
+  const smaPts = rows.map((r, i) => (r[5] == null ? null : [X(i), Y(r[5])])).filter(Boolean);
+  if (smaPts.length > 1) s += `<path class="line" d="${smooth(smaPts)}" pathLength="1" fill="none" stroke="${sma}" stroke-width="2.2" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${sma}88)"/>`;
+  const last = rows[n - 1];
+  s += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(last[4])}" y2="${Y(last[4])}" stroke="${cssVar("--text-2")}" stroke-width="1" stroke-dasharray="1 3" opacity=".7"/>`;
+  s += `<rect x="${m.l + iw + 2}" y="${Y(last[4]) - 9}" width="${m.r - 4}" height="18" rx="5" fill="${last[4] >= last[1] ? up : down}"/>`;
+  s += `<text x="${m.l + iw + m.r / 2}" y="${Y(last[4]) + 4}" text-anchor="middle" style="fill:#fff;font-weight:700">${esc(NF(last[4] < 100 ? 1 : 0).format(last[4]))}</text>`;
+  s += `<text x="${m.l}" y="${H - 6}">${esc(shortDate(rows[0][0]))}</text><text x="${m.l + iw}" y="${H - 6}" text-anchor="end">${esc(shortDate(last[0]))}</text>`;
+  s += `<line class="cross" y1="${m.t}" y2="${m.t + ih}" stroke="${cssVar("--text-2")}" visibility="hidden"/><rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg>`;
+  el.innerHTML = s;
+  const svg = el.querySelector("svg"), cross = svg.querySelector(".cross");
+  const move = (ev) => {
+    const box = svg.getBoundingClientRect(), px = ((ev.clientX - box.left) / box.width) * W;
+    const i = Math.max(0, Math.min(n - 1, Math.floor((px - m.l) / step)));
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("visibility", "visible");
+    opts.onScrub(i);
+  };
+  const leave = () => { cross.setAttribute("visibility", "hidden"); opts.onScrub(null); };
+  svg.addEventListener("pointerdown", move); svg.addEventListener("pointermove", move);
+  svg.addEventListener("pointerleave", leave); svg.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") leave(); });
+}
+
+function paintCandles() {
+  if (!candles.data) { loadCandles(); return; }
+  const c = candles.data;
+  if (c.error || !c.available) { $("#c-stage").innerHTML = `<div class="empty" style="margin:0 20px">${esc(c.error ? "Candele non disponibili: " + c.error : "Ancora nessun dato: arrivano con il primo lavoro serale.")}</div>`; return; }
+  const order = Object.keys(INSTRUMENTS).filter((k) => c.symbols[k]).concat(Object.keys(c.symbols).filter((k) => !INSTRUMENTS[k]));
+  if (!c.symbols[candles.symbol]) candles.symbol = order[0];
+  const groupColor = (k) => (GROUP[(INSTRUMENTS[k] || [])[2]] || ["", "--muted"])[1];
+  $("#c-chips").innerHTML = order.map((k) => `<button type="button" class="chip-btn" data-sym="${esc(k)}" aria-pressed="${k === candles.symbol}"><i style="background:var(${groupColor(k)})"></i>${esc(k)}</button>`).join("");
+  document.querySelectorAll("#c-chips .chip-btn").forEach((b) => b.addEventListener("click", () => { candles.symbol = b.dataset.sym; paintCandles(); }));
+  document.querySelectorAll("#c-tf .tab").forEach((b) => b.classList.toggle("active", b.dataset.tf === candles.tf));
+  setAccent(groupColor(candles.symbol));
+
+  const sym = c.symbols[candles.symbol], narrow = (document.documentElement.clientWidth || 400) < 640;
+  const all = sym[candles.tf], count = candles.tf === "weekly" ? (narrow ? 78 : 156) : (narrow ? 90 : 180);
+  const rows = all.slice(-count), last = rows[rows.length - 1], first = rows[0];
+  const unit = candles.tf === "weekly" ? "settimana" : "giorno";
+  $("#c-sma-label").textContent = candles.tf === "weekly" ? `Media di ${c.sma_weeks} settimane` : `Media di ${c.sma_days} giorni`;
+  const name = INSTRUMENTS[candles.symbol] ? `${candles.symbol}, ${instName(candles.symbol)}` : candles.symbol;
+  const period = candles.tf === "weekly" ? (narrow ? "in 18 mesi" : "in 3 anni") : (narrow ? "in 4 mesi" : "in 8 mesi");
+  const set = (i) => {
+    const r = i == null ? last : rows[i];
+    $("#c-label").textContent = i == null ? name : `${unit === "settimana" ? "Settimana fino a " : ""}${longDate(r[0])}`;
+    candleNumber($("#c-big"), r[4]);
+    const chg = r[4] / r[1] - 1, span = r[4] / first[1] - 1;
+    $("#c-delta").innerHTML = i == null
+      ? `<span class="${cls(span)}">${esc(signed(span, 1))}</span> <span class="when">${period}; ultima ${unit} <span class="${cls(chg)}">${esc(signed(chg, 2))}</span></span>`
+      : `<span class="${cls(chg)}">${esc(signed(chg, 2))}</span> <span class="when">in questa ${unit}</span>`;
+    $("#c-ohlc").innerHTML = `<span>Apertura <b>${usd(r[1])}</b></span><span>Massimo <b>${usd(r[2])}</b></span><span>Minimo <b>${usd(r[3])}</b></span>${r[5] != null ? `<span>Media <b>${usd(r[5])}</b></span>` : ""}`;
+  };
+  set(null);
+  const key = candles.symbol + candles.tf, anim = !reduceMotion && !candles.drawn.has(key); candles.drawn.add(key);
+  candleChart($("#c-stage"), rows, { animate: anim, onScrub: set });
+
+  const tr = sym.trend, dist = sym.distance;
+  $("#c-trend").innerHTML = tr == null ? "" : `<div class="trend-card"><span class="dot" style="background:var(${tr ? "--up" : "--down"})"></span><div>
+    <strong>${tr ? "Sopra la media: tendenza al rialzo" : "Sotto la media: tendenza al ribasso"}</strong>
+    <p>Il prezzo è ${esc(signed(dist, 1))} rispetto alla media di ${c.sma_weeks} settimane. Nel torneo 3 questa regola avrebbe dimezzato le cadute del portafoglio, ma non ha passato i test statistici: è un'indicazione, non un ordine. ${candles.symbol === "IBIT" ? "Per il bitcoin invece è la regola vera del portafoglio: sotto la media resta in liquidità." : ""}</p></div></div>`;
+  $("#c-all").innerHTML = order.map((k) => {
+    const v = c.symbols[k], d = v.distance;
+    return `<div class="row c-row" data-sym="${esc(k)}" tabindex="0"><span class="dot" style="background:var(${v.trend == null ? "--muted" : v.trend ? "--up" : "--down"})"></span><span class="k"><strong style="color:var(--text)">${esc(k)}</strong> ${esc(instName(k))}<span class="sub">${v.trend == null ? "storia troppo corta" : v.trend ? "sopra la media" : "sotto la media"}</span></span><span class="v ${cls(d)}">${d == null ? "—" : esc(signed(d, 1))}</span></div>`;
+  }).join("");
+  document.querySelectorAll("#c-all .c-row").forEach((r) => {
+    const pick = () => { candles.symbol = r.dataset.sym; window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); paintCandles(); };
+    r.addEventListener("click", pick); r.addEventListener("keydown", (e) => { if (e.key === "Enter") pick(); });
+  });
+}
+document.querySelectorAll("#c-tf .tab").forEach((b) => b.addEventListener("click", () => { candles.tf = b.dataset.tf; paintCandles(); }));
 
 // ---------- diario ----------
 const diary = { pane: "attivita", filter: "all" };

@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from project_alpha.dashboard.data import overview
+from project_alpha.dashboard.data import candles_section, overview
 from project_alpha.io_utils import dumps_json
 from project_alpha.notifications import push_directory
 from project_alpha.push import SubscriptionStore, VapidKeys, send_notification
@@ -102,6 +102,16 @@ def make_handler(root: Path, config_path: Path) -> type[BaseHTTPRequestHandler]:
                     payload = overview(root, config_path)
                     status = HTTPStatus.OK
                 except Exception as exc:  # la pagina mostra l'errore invece di restare vuota
+                    payload = {"error": f"{type(exc).__name__}: {exc}"}
+                    status = HTTPStatus.INTERNAL_SERVER_ERROR
+                self._json(status, payload)
+                return
+
+            if path == "/api/candles":
+                try:
+                    payload = candles_section(root)
+                    status = HTTPStatus.OK
+                except Exception as exc:
                     payload = {"error": f"{type(exc).__name__}: {exc}"}
                     status = HTTPStatus.INTERNAL_SERVER_ERROR
                 self._json(status, payload)
